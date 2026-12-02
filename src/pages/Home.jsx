@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import Diwali from '../assets/Festive Diwali .png'
+import snow from '../assets/festivals/Blinkit Christmas Snowball Fun.png'
+import santa from '../assets/festivals/sweatshirt designs.png'
 import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
 import { categories } from '../services/homeData.js';
@@ -8,7 +9,10 @@ import VegetablesIcon from '../assets/icons2/Vegetables.png';
 import FruitsIcon from '../assets/icons2/Fruits.png';
 import DryFruitsIcon from '../assets/icons2/Dry_Fruits.png';
 import ElectronicsIcon from '../assets/icons2/Electronics.png';
+import Lenis from 'lenis';
 
+// import Snowflake from 'react-snowfall'
+import SnowControls from '../components/SnowControls.jsx';
 import BabyCareIcon from '../assets/icons/Baby_Care.png';
 import BeautyWellnessIcon from '../assets/icons/Beauty_Wellness.png';
 import DairyBakeryIcon from '../assets/icons/Dairy_Bakery.png';
@@ -44,7 +48,12 @@ const allCategoryIcons = [
   { name: 'Vegetables', src: VegetablesIconAll },
 ];
 import { searchProducts } from '../services/productApi.js';
-import { addToCart } from "../services/cartService";
+import {
+  addToCart,
+  getCart,
+  removeFromCart,
+  updateCartQuantity,
+} from "../services/cartService";
 import PulseSplash from '../components/PulseSplash.jsx';
 import { getDistanceAPI } from "../services/distanceService.js";
 import { addAddressAPI, getAddressesAPI } from '../services/addressService.js';
@@ -171,8 +180,49 @@ const AddButton = ({ onAdd }) => {
   );
 };
 
+const QuantityControl = ({ product, quantity, onUpdateQuantity, isUpdating }) => (
+  <div
+    className="flex h-[24px] shrink-0 items-center overflow-hidden rounded-md bg-[#0C831F] text-white shadow-sm"
+    onClick={(event) => event.stopPropagation()}
+    onKeyDown={(event) => event.stopPropagation()}
+  >
+    <button
+      type="button"
+      aria-label={`Decrease ${product.name} quantity`}
+      disabled={isUpdating}
+      onClick={() => onUpdateQuantity(product.id, quantity - 1)}
+      className="flex h-full w-4 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
+    >
+      −
+    </button>
+    <span aria-live="polite" className="min-w-[18px] text-center text-[11px] font-bold">
+      {quantity}
+    </span>
+    <button
+      type="button"
+      aria-label={`Increase ${product.name} quantity`}
+      disabled={isUpdating}
+      onClick={() => onUpdateQuantity(product.id, quantity + 1)}
+      className="flex h-full w-4 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
+    >
+      +
+    </button>
+  </div>
+);
+
 /* Grid ka product card */
-const ProductCard = ({ product, index, isFav, onToggleFav, onAdd, onSelect, renderStars }) => {
+const ProductCard = ({
+  product,
+  index,
+  isFav,
+  onToggleFav,
+  onAdd,
+  onSelect,
+  renderStars,
+  cartQuantity,
+  onUpdateQuantity,
+  isUpdating,
+}) => {
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef(null);
 
@@ -235,7 +285,16 @@ const ProductCard = ({ product, index, isFav, onToggleFav, onAdd, onSelect, rend
         </h3>
         <div className="flex items-center justify-between mt-1 gap-1">
           <span className="text-[10px] font-bold text-gray-800 truncate">{formatProductPrice(product)}</span>
-          <AddButton onAdd={onAdd} />
+          {cartQuantity > 0 ? (
+            <QuantityControl
+              product={product}
+              quantity={cartQuantity}
+              onUpdateQuantity={onUpdateQuantity}
+              isUpdating={isUpdating}
+            />
+          ) : (
+            <AddButton onAdd={onAdd} />
+          )}
         </div>
       </div>
     </article>
@@ -266,6 +325,9 @@ const ProductGrid = ({
   renderStars,
   scrollRoot,
   loading,
+  cartQuantities,
+  onUpdateQuantity,
+  updatingCartItems,
 }) => {
   const [visibleCount, setVisibleCount] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches
@@ -314,6 +376,9 @@ const ProductGrid = ({
           onAdd={() => onAdd(product)}
           onSelect={onSelect}
           renderStars={renderStars}
+          cartQuantity={cartQuantities[String(product.id)] || 0}
+          onUpdateQuantity={onUpdateQuantity}
+          isUpdating={!!updatingCartItems[String(product.id)]}
         />
       ))}
       {(loading || loadingNext) &&
@@ -325,7 +390,14 @@ const ProductGrid = ({
 };
 
 /* Carousel ka chhota card */
-const CarouselCard = ({ product, onAdd, onSelect }) => (
+const CarouselCard = ({
+  product,
+  onAdd,
+  onSelect,
+  cartQuantity,
+  onUpdateQuantity,
+  isUpdating,
+}) => (
   <article
     role="button"
     tabIndex={0}
@@ -344,13 +416,29 @@ const CarouselCard = ({ product, onAdd, onSelect }) => (
     <h3 className="text-[11px] font-semibold text-gray-800 leading-tight mt-1.5 truncate">{product.name}</h3>
     <div className="flex items-center justify-between mt-1 gap-1">
       <span className="text-[10px] font-bold text-gray-800 truncate">{formatProductPrice(product)}</span>
-      <AddButton onAdd={() => onAdd(product)} />
+      {cartQuantity > 0 ? (
+        <QuantityControl
+          product={product}
+          quantity={cartQuantity}
+          onUpdateQuantity={onUpdateQuantity}
+          isUpdating={isUpdating}
+        />
+      ) : (
+        <AddButton onAdd={() => onAdd(product)} />
+      )}
     </div>
   </article>
 );
 
 
-const AutoCarousel = ({ items, onAdd, onSelect }) => {
+const AutoCarousel = ({
+  items,
+  onAdd,
+  onSelect,
+  cartQuantities,
+  onUpdateQuantity,
+  updatingCartItems,
+}) => {
   const [paused, setPaused] = useState(false);
   const resumeTimer = useRef(null);
   useEffect(() => () => clearTimeout(resumeTimer.current), []);
@@ -381,7 +469,15 @@ const AutoCarousel = ({ items, onAdd, onSelect }) => {
         }}
       >
         {track.map((p, i) => (
-          <CarouselCard key={`${p.id}-${i}`} product={p} onAdd={onAdd} onSelect={onSelect} />
+          <CarouselCard
+            key={`${p.id}-${i}`}
+            product={p}
+            onAdd={onAdd}
+            onSelect={onSelect}
+            cartQuantity={cartQuantities[String(p.id)] || 0}
+            onUpdateQuantity={onUpdateQuantity}
+            isUpdating={!!updatingCartItems[String(p.id)]}
+          />
         ))}
       </div>
     </div>
@@ -411,6 +507,21 @@ const GroceryApp = () => {
   const [apiProducts, setApiProducts] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [productScrollRoot, setProductScrollRoot] = useState(null);
+  const productScrollContentRef = useRef(null);
+
+  useEffect(() => {
+    const content = productScrollContentRef.current;
+    if (!productScrollRoot || !content) return undefined;
+
+    const lenis = new Lenis({
+      wrapper: productScrollRoot,
+      content,
+      autoRaf: true,
+      lerp: 0.1,
+    });
+
+    return () => lenis.destroy();
+  }, [productScrollRoot]);
 
   // ---- State ----
   const [activeCategory, setActiveCategory] = useState("All");
@@ -635,6 +746,67 @@ const GroceryApp = () => {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const [cartSummary, setCartSummary] = useState({ count: 0, total: 0 });
+  const [cartQuantities, setCartQuantities] = useState({});
+  const [updatingCartItems, setUpdatingCartItems] = useState({});
+
+  const refreshCartSummary = async () => {
+    try {
+      const data = await getCart();
+      const items = data?.items || [];
+      setCartQuantities(
+        Object.fromEntries(
+          items.map((item) => [String(item.productId ?? item.id), Number(item.qty) || 1])
+        )
+      );
+      setCartSummary({
+        count: items.reduce((sum, item) => sum + (Number(item.qty) || 1), 0),
+        total: items.reduce(
+          (sum, item) =>
+            sum + (Number(item.price) || Number(item.basePrice) || 0) * (Number(item.qty) || 1),
+          0
+        ),
+      });
+    } catch (error) {
+      console.error("Cart summary load error:", error);
+    }
+  };
+
+  const handleUpdateCartQuantity = async (productId, nextQuantity) => {
+    const id = String(productId);
+    if (updatingCartItems[id]) return;
+
+    setUpdatingCartItems((current) => ({ ...current, [id]: true }));
+    setCartQuantities((current) => {
+      if (nextQuantity > 0) return { ...current, [id]: nextQuantity };
+      const updated = { ...current };
+      delete updated[id];
+      return updated;
+    });
+
+    try {
+      if (nextQuantity > 0) {
+        await updateCartQuantity(id, nextQuantity);
+      } else {
+        await removeFromCart(id);
+      }
+      await refreshCartSummary();
+    } catch (error) {
+      console.error("Cart quantity update error:", error);
+      showToast(error.message || "Cart quantity could not be updated.", { type: "error" });
+      await refreshCartSummary();
+    } finally {
+      setUpdatingCartItems((current) => {
+        const updated = { ...current };
+        delete updated[id];
+        return updated;
+      });
+    }
+  };
+
+  useEffect(() => {
+    refreshCartSummary();
+  }, []);
 
   const showToast = (message, { type = "success", action = null } = {}) => {
     clearTimeout(toastTimer.current);
@@ -648,44 +820,51 @@ const GroceryApp = () => {
       ? window.SpeechRecognition || window.webkitSpeechRecognition
       : null;
   const recognitionRef = useRef(null);
+  const searchInputRef = useRef(null);
   const [listening, setListening] = useState(false);
 
-  const [searchPlaceholder, setSearchPlaceholder] = useState("Search ");
   useEffect(() => {
-    if (listening) return undefined;
+    if (listening || searchQuery) {
+      if (searchInputRef.current && !searchQuery && !listening) searchInputRef.current.placeholder = "Search ";
+      return undefined;
+    }
     const words = [...new Set(allCategoryIcons.map((s) => s.name))];
     let wordIndex = 0;
     let charIndex = 0;
     let deleting = false;
     let timer;
+    const setPlaceholder = (value) => {
+      if (searchInputRef.current && !searchQuery && !listening) searchInputRef.current.placeholder = value;
+    };
 
     const tick = () => {
+      if (searchQuery || listening) return;
       const word = words[wordIndex % words.length];
       if (!deleting) {
         charIndex += 1;
-        setSearchPlaceholder(`Search ${word.slice(0, charIndex)}`);
+        setPlaceholder(`Search ${word.slice(0, charIndex)}`);
         if (charIndex === word.length) {
           deleting = true;
           timer = setTimeout(tick, 1500);
           return;
         }
-        timer = setTimeout(tick, 55 + Math.random() * 35);
+        timer = setTimeout(tick, 55);
       } else {
         charIndex -= 1;
-        setSearchPlaceholder(`Search ${word.slice(0, charIndex)}`);
+        setPlaceholder(`Search ${word.slice(0, charIndex)}`);
         if (charIndex <= 0) {
           deleting = false;
           wordIndex = (wordIndex + 1) % words.length;
           timer = setTimeout(tick, 450);
           return;
         }
-        timer = setTimeout(tick, 30 + Math.random() * 20);
+        timer = setTimeout(tick, 30);
       }
     };
 
     timer = setTimeout(tick, 500);
     return () => clearTimeout(timer);
-  }, [listening]);
+  }, [listening, searchQuery]);
 
   useEffect(() => () => recognitionRef.current?.abort?.(), []);
 
@@ -733,9 +912,8 @@ const GroceryApp = () => {
   const handleAddToCart = async (product) => {
     try {
       await addToCart(product);
-      showToast(`${product.name} added to cart`, {
-        action: { label: "View cart", onClick: () => navigate("/cart") },
-      });
+      await refreshCartSummary();
+      showToast(`${product.name} added to cart` );
       return true;
     } catch (error) {
       // console.error('Add to cart error:', error);
@@ -1178,22 +1356,25 @@ const GroceryApp = () => {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0 header-in" style={{ animationDelay: "0ms" }}>
                 <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[22px] text-black">bolt</span>
+                  <span className="material-symbols-outlined text-[22px] text-black">moped</span>
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] font-medium text-black/70 leading-none">Delivery in</span>
+                  <span className="text-[11px] font-medium text-black/100 leading-none">Delivery in</span>
                   <span key={eta} className="eta-flip text-[24px] font-black tracking-tight leading-none mt-1">
                     {/* {eta}  */}
-                    {travelTime}Minutes
+                    {/* {travelTime} */}
+                    15
+                    Minutes
                   </span>
                 </div>
               </div>
-              <button className="header-in ring-pulse shrink-0 w-11 h-11 rounded-full
+              {/* <button className="header-in ring-pulse shrink-0 w-11 h-11 rounded-full
 material-symbols-outlined text-black text-[26px] leading-none
  bg-white flex items-center justify-center shadow-md
   border-2 border-white/80 transition-transform duration-200 hover:scale-105 active:scale-90" onClick={handleCalculateDistance}>
                 Calculate
-              </button>
+              </button> */}
+              
               <button
                 type="button"
                 onClick={() => navigate("/account")}
@@ -1206,12 +1387,22 @@ material-symbols-outlined text-black text-[26px] leading-none
             </div>
 
             {/* Row 2: Location chip */}
-            <LocationChip />
+            <div className="relative">
+              <LocationChip className="!max-w-[calc(100%-7.5rem)]" />
+              <img
+                src={santa}
+                alt=""
+                aria-hidden="true"
+                className="absolute right-8 -bottom-4 h-[76px] w-auto object-contain pointer-events-none select-none z-20 drop-shadow-md"
+              />
+            </div>
+            
 
             {/* Row 3: Search bar */}
             <div className="header-in mt-3 relative flex items-center transition-transform duration-200 focus-within:scale-[1.015]" style={{ animationDelay: "200ms" }}>
               <i className="fa-solid fa-magnifying-glass absolute left-3.5 text-gray-400 text-sm"></i>
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -1220,7 +1411,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                     ? "Listening"
                     : searchQuery
                       ? `Search ${activeCategory === "All" ? "products" : `in ${activeCategory}`}`
-                      : searchPlaceholder
+                      : "Search "
                 }
                 className="w-full h-11 pl-10 pr-20 rounded-full text-sm bg-white text-gray-800 placeholder-gray-400 placeholder:transition-opacity placeholder:duration-150 focus:outline-none shadow-md border-0"
               />
@@ -1258,16 +1449,27 @@ material-symbols-outlined text-black text-[26px] leading-none
               </button>
             </div>
           </header>
+
+          
           {/* ---------- Scrollable Content ---------- */}
-          <main ref={setProductScrollRoot} className="flex-1 overflow-y-auto no-scrollbar px-3 py-3 pb-24 space-y-4">
-            {/* <img
-                  alt="Fast and fresh grocery delivery"
-                  className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
-                  src={Diwali}
-                  /> */}
+          <main ref={setProductScrollRoot} className="min-h-0 flex-1 overflow-y-auto no-scrollbar px-3 py-3 pb-24">
+            <div ref={productScrollContentRef} className="space-y-4">
+            <div className="relative">
+              <img
+                alt="Fast and fresh grocery delivery"
+                className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
+                src={snow}
+              />
+              <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+                <SnowControls />
+              </div>
+            </div>
             {/* All Category Icons */}
+            {/* <Snowflake color="red" snowflakeCount={200}/> */}
+            
             <section className="px-1">
-              <div className="grid grid-cols-3 gap-y-2 justify-items-center">
+              {/* gap-y-2  */}
+              <div className="grid grid-cols-3 justify-items-center">
                 {iconSlots.map((item) => (
                   <div key={item.k} className="icon-jump flex items-center justify-center">
                     <img src={item.src} alt={item.name} className="h-28 w-28 object-contain" loading="lazy" />
@@ -1275,6 +1477,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                 ))}
               </div>
             </section>
+            
 
             {/* Category Tabs (Top Navigation) */}
             <nav className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
@@ -1313,6 +1516,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                 );
               })}
             </nav>
+            
 
             {/* Products Section */}
             <section className="pt-1">
@@ -1333,6 +1537,9 @@ material-symbols-outlined text-black text-[26px] leading-none
                     items={categoryProducts}
                     onAdd={handleAddToCart}
                     onSelect={setSelectedProduct}
+                    cartQuantities={cartQuantities}
+                    onUpdateQuantity={handleUpdateCartQuantity}
+                    updatingCartItems={updatingCartItems}
                   />
                 </div>
               )}
@@ -1388,10 +1595,46 @@ material-symbols-outlined text-black text-[26px] leading-none
                   renderStars={renderStars}
                   scrollRoot={productScrollRoot}
                   loading={apiProductsLoading}
+                  cartQuantities={cartQuantities}
+                  onUpdateQuantity={handleUpdateCartQuantity}
+                  updatingCartItems={updatingCartItems}
                 />
               )}
             </section>
+            </div>
           </main>
+
+          {cartSummary.count > 0 && (
+            <div
+              className="fixed inset-x-0 z-[90] px-2"
+              style={{
+                bottom: "calc(56px + env(safe-area-inset-bottom, 0px) + 8px)",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => navigate("/cart")}
+                aria-label={`View cart with ${cartSummary.count} items`}
+                className="mx-auto flex h-[58px] w-full max-w-[300px] items-center rounded-2xl bg-[#0C831F] px-3 text-left text-white shadow-[0_6px_18px_rgba(12,131,31,0.28)] transition-[width,transform] duration-300 active:scale-[0.98]"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                  <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
+                </span>
+                <span className="ml-3 flex min-w-0 flex-col">
+                  <span className="text-[10px] font-bold leading-4 uppercase tracking-wide text-white/80">
+                    {cartSummary.count} {cartSummary.count === 1 ? "ITEM" : "ITEMS"}
+                  </span>
+                  <span className="text-[17px] font-bold leading-5">
+                    ₹{Math.round(cartSummary.total).toLocaleString("en-IN")}
+                  </span>
+                </span>
+                <span className="ml-auto flex items-center gap-1 text-[14px] font-bold">
+                  View Cart
+                  <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                </span>
+              </button>
+            </div>
+          )}
 
 
           {selectedProduct &&
@@ -1453,13 +1696,25 @@ material-symbols-outlined text-black text-[26px] leading-none
                         {selectedProduct.description}
                       </p>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => handleAddToCart(selectedProduct)}
-                      className="mt-5 w-full rounded-xl bg-[#F7D61D] px-4 py-3 text-sm font-bold text-gray-900 transition hover:bg-[#edce16] active:scale-[0.99]"
-                    >
-                      Add to cart
-                    </button>
+                    
+                    <div className="mt-5">
+                      {cartQuantities[String(selectedProduct.id)] > 0 ? (
+                        <QuantityControl
+                          product={selectedProduct}
+                          quantity={cartQuantities[String(selectedProduct.id)]}
+                          onUpdateQuantity={handleUpdateCartQuantity}
+                          isUpdating={!!updatingCartItems[String(selectedProduct.id)]}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleAddToCart(selectedProduct)}
+                          className="w-full rounded-xl bg-[#F7D61D] px-4 py-3 text-sm font-bold text-gray-900 transition hover:bg-[#edce16] active:scale-[0.99]"
+                        >
+                          Add to cart
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </section>
               </div>,
