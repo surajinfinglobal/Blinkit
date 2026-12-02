@@ -28,7 +28,7 @@ const FAQS = [
   { q: 'Delivery address kaise badlun?', a: 'Home screen ke top par location pe tap karo, wahan se address add ya select kar sakte ho.' },
 ];
 
-const DEFAULT_SETTINGS = { push: true, orderUpdates: true, offers: false, language: 'English' };
+const DEFAULT_SETTINGS = { push: true, orderUpdates: true, offers: false, darkMode: false, language: 'English' };
 const LANGUAGES = ['English', 'हिन्दी', 'Hinglish'];
 
 /* ================= STORAGE HELPERS ================= */
@@ -242,7 +242,7 @@ function Sheet({ title, onClose, children }) {
   );
 }
 
-function Toggle({ checked, onChange, label }) {
+function Toggle({ checked, onChange, label, checkedClass = 'bg-[#F7D61D]' }) {
   return (
     <button
       type="button"
@@ -251,7 +251,7 @@ function Toggle({ checked, onChange, label }) {
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${
-        checked ? 'bg-[#F7D61D]' : 'bg-gray-200'
+        checked ? checkedClass : 'bg-gray-200'
       }`}
     >
       <span
@@ -387,6 +387,7 @@ function SavedAddressesSheet({ addresses, onClose }) {
 
 function SettingsSheet({ settings, onChange, onClose }) {
   const rows = [
+    { key: 'darkMode', title: 'Dark theme', sub: 'Use a dark, comfortable appearance', checkedClass: 'bg-[#0C831F]' },
     { key: 'push', title: 'Push notifications', sub: 'App alerts on your phone' },
     { key: 'orderUpdates', title: 'Order updates', sub: 'Status, delivery & payment alerts' },
     { key: 'offers', title: 'Offers & promotions', sub: 'Deals, coupons and new arrivals' },
@@ -400,7 +401,12 @@ function SettingsSheet({ settings, onChange, onClose }) {
               <p className="text-[13px] font-semibold text-gray-900">{r.title}</p>
               <p className="mt-0.5 text-[11px] text-gray-400">{r.sub}</p>
             </div>
-            <Toggle checked={settings[r.key]} onChange={(v) => onChange({ ...settings, [r.key]: v })} label={r.title} />
+            <Toggle
+              checked={settings[r.key]}
+              onChange={(v) => onChange({ ...settings, [r.key]: v })}
+              label={r.title}
+              checkedClass={r.checkedClass}
+            />
           </div>
         ))}
       </div>
@@ -744,6 +750,7 @@ export default function UserProfile() {
   const updateSettings = (next) => {
     setSettings(next);
     writeJSON('app_settings', next);
+    document.documentElement.classList.toggle('dark-theme', next.darkMode === true);
   };
 
   const saveUser = (next) => {

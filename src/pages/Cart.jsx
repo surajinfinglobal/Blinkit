@@ -129,9 +129,9 @@ const ItemImage = ({ src, alt }) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   return (
-    <div className={`w-16 h-16 rounded-lg overflow-hidden shrink-0 relative flex items-center justify-center ${loaded || failed ? "bg-[#e6eeff]" : "shimmer"}`}>
+    <div className={`h-12 w-12 rounded-xl overflow-hidden shrink-0 relative flex items-center justify-center border border-[#edf1ed] ${loaded || failed ? "bg-[#f1f7f1]" : "shimmer"}`}>
       {failed || !src ? (
-        <span className="material-symbols-outlined text-[24px] text-[#707972]">image</span>
+        <span className="material-symbols-outlined text-[22px] text-[#8b978d]">image</span>
       ) : (
         <img
           className={`w-full h-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
@@ -652,7 +652,7 @@ const CartScreen = () => {
               )}
 
               {/* ================= CART ITEMS ================= */}
-              <div className="px-4 flex flex-col gap-2.5 mb-6">
+              <div className="px-4 flex flex-col gap-2 mb-6">
                 {items.map((it, i) => {
                   const isRemoving = removingIds.includes(it.id);
                   const isBusy = busyIds.includes(it.id);
@@ -663,60 +663,44 @@ const CartScreen = () => {
                       style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
                     >
                       <div
-                        className={`bg-white rounded-xl p-2.5 shadow-sm flex items-center gap-3 transition-all duration-300 ${isRemoving ? "opacity-0 -translate-x-8 scale-95" : "opacity-100 translate-x-0 scale-100"
+                        className={`flex items-center gap-2.5 rounded-2xl border border-[#edf1ed] bg-white p-2 shadow-[0_2px_8px_rgba(20,50,24,0.05)] transition-all duration-300 ${isRemoving ? "opacity-0 -translate-x-8 scale-95" : "opacity-100 translate-x-0 scale-100"
                           }`}
                       >
                         <ItemImage src={it.image} alt={it.name} />
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-1">
-                            <h2 className="text-[13px] leading-4 font-semibold text-[#121c2a] truncate">
-                              {it.name}
-                            </h2>
-                            <button
-                              aria-label={`Remove ${it.name}`}
-                              onClick={() => removeItem(it.id)}
-                              disabled={isRemoving}
-                              className="text-[#bfc9c1] hover:text-[#ba1a1a] active:scale-90 transition p-0.5 -mt-0.5 -mr-0.5"
-                            >
-                              <span className="material-symbols-outlined text-[18px]">delete</span>
-                            </button>
-                          </div>
-                          <p className="text-[11px] leading-3 text-[#404943] mt-0.5">{it.unit}</p>
+                        <div className="min-w-0 flex-1">
+                          <h2 className="truncate text-[13px] font-semibold leading-4 text-[#202923]">
+                            {it.name}
+                          </h2>
+                          <p className="mt-0.5 truncate text-[11px] leading-3 text-[#737e75]">{it.unit}</p>
+                          <span key={it.qty} className="price-pop mt-1 block text-[13px] font-bold leading-4 text-[#202923]">
+                            ₹{inr(it.basePrice * it.qty)}
+                          </span>
+                        </div>
 
-                          <div className="flex items-center justify-between mt-1.5">
-                            <span key={it.qty} className="price-pop text-[15px] leading-5 font-semibold text-[#121c2a]">
-                              ₹ {inr(it.basePrice * it.qty)}
-                            </span>
-
-                            {/* Pill Stepper */}
-                            <div className={`flex items-center bg-[#F7D61D] text-black rounded-full p-0.5 shadow-sm transition-opacity ${isBusy ? "opacity-60" : ""}`}>
-                              <button
-                                aria-label="Decrease quantity"
-                                onClick={() => changeQty(it.id, -1)}
-                                disabled={isBusy || isRemoving}
-                                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#E3C21A] active:scale-90 transition-transform"
-                              >
-                                <span className="material-symbols-outlined text-[16px]">
-                                  {it.qty === 1 ? "remove" : "remove"}
-                                </span>
-                              </button>
-                              <span
-                                key={it.qty}
-                                className="qty-pop text-[12px] leading-3 font-bold px-1.5 min-w-[22px] text-center"
-                              >
-                                {it.qty}
-                              </span>
-                              <button
-                                aria-label="Increase quantity"
-                                onClick={() => changeQty(it.id, 1)}
-                                disabled={isBusy || isRemoving || it.qty >= MAX_QTY}
-                                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#E3C21A] active:scale-90 transition-transform disabled:opacity-40"
-                              >
-                                <span className="material-symbols-outlined text-[16px]">add</span>
-                              </button>
-                            </div>
-                          </div>
+                        <div className={`flex h-8 shrink-0 items-center rounded-lg bg-[#0C831F] px-0.5 text-white shadow-sm transition-opacity ${isBusy ? "opacity-60" : ""}`}>
+                          <button
+                            aria-label={`Decrease ${it.name} quantity`}
+                            onClick={() => changeQty(it.id, -1)}
+                            disabled={isBusy || isRemoving}
+                            className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-white/10 active:scale-90 disabled:opacity-60"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">remove</span>
+                          </button>
+                          <span
+                            key={it.qty}
+                            className="qty-pop min-w-[18px] px-0.5 text-center text-[11px] font-bold leading-3"
+                          >
+                            {it.qty}
+                          </span>
+                          <button
+                            aria-label={`Increase ${it.name} quantity`}
+                            onClick={() => changeQty(it.id, 1)}
+                            disabled={isBusy || isRemoving || it.qty >= MAX_QTY}
+                            className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-white/10 active:scale-90 disabled:opacity-40"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">add</span>
+                          </button>
                         </div>
                       </div>
                     </div>

@@ -9,6 +9,8 @@ import FruitsIcon from '../assets/icons2/Fruits.png';
 import DryFruitsIcon from '../assets/icons2/Dry_Fruits.png';
 import ElectronicsIcon from '../assets/icons2/Electronics.png';
 
+// import Snowflake from 'react-snowfall'
+import SnowControls from '../components/SnowControls.jsx';
 import BabyCareIcon from '../assets/icons/Baby_Care.png';
 import BeautyWellnessIcon from '../assets/icons/Beauty_Wellness.png';
 import DairyBakeryIcon from '../assets/icons/Dairy_Bakery.png';
@@ -44,7 +46,12 @@ const allCategoryIcons = [
   { name: 'Vegetables', src: VegetablesIconAll },
 ];
 import { searchProducts } from '../services/productApi.js';
-import { addToCart } from "../services/cartService";
+import {
+  addToCart,
+  getCart,
+  removeFromCart,
+  updateCartQuantity,
+} from "../services/cartService";
 import PulseSplash from '../components/PulseSplash.jsx';
 import { getDistanceAPI } from "../services/distanceService.js";
 import { addAddressAPI, getAddressesAPI } from '../services/addressService.js';
@@ -171,8 +178,49 @@ const AddButton = ({ onAdd }) => {
   );
 };
 
+const QuantityControl = ({ product, quantity, onUpdateQuantity, isUpdating }) => (
+  <div
+    className="flex h-[24px] shrink-0 items-center overflow-hidden rounded-md bg-[#0C831F] text-white shadow-sm"
+    onClick={(event) => event.stopPropagation()}
+    onKeyDown={(event) => event.stopPropagation()}
+  >
+    <button
+      type="button"
+      aria-label={`Decrease ${product.name} quantity`}
+      disabled={isUpdating}
+      onClick={() => onUpdateQuantity(product.id, quantity - 1)}
+      className="flex h-full w-4 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
+    >
+      −
+    </button>
+    <span aria-live="polite" className="min-w-[18px] text-center text-[11px] font-bold">
+      {quantity}
+    </span>
+    <button
+      type="button"
+      aria-label={`Increase ${product.name} quantity`}
+      disabled={isUpdating}
+      onClick={() => onUpdateQuantity(product.id, quantity + 1)}
+      className="flex h-full w-4 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
+    >
+      +
+    </button>
+  </div>
+);
+
 /* Grid ka product card */
-const ProductCard = ({ product, index, isFav, onToggleFav, onAdd, onSelect, renderStars }) => {
+const ProductCard = ({
+  product,
+  index,
+  isFav,
+  onToggleFav,
+  onAdd,
+  onSelect,
+  renderStars,
+  cartQuantity,
+  onUpdateQuantity,
+  isUpdating,
+}) => {
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef(null);
 
@@ -235,7 +283,16 @@ const ProductCard = ({ product, index, isFav, onToggleFav, onAdd, onSelect, rend
         </h3>
         <div className="flex items-center justify-between mt-1 gap-1">
           <span className="text-[10px] font-bold text-gray-800 truncate">{formatProductPrice(product)}</span>
-          <AddButton onAdd={onAdd} />
+          {cartQuantity > 0 ? (
+            <QuantityControl
+              product={product}
+              quantity={cartQuantity}
+              onUpdateQuantity={onUpdateQuantity}
+              isUpdating={isUpdating}
+            />
+          ) : (
+            <AddButton onAdd={onAdd} />
+          )}
         </div>
       </div>
     </article>
@@ -266,6 +323,9 @@ const ProductGrid = ({
   renderStars,
   scrollRoot,
   loading,
+  cartQuantities,
+  onUpdateQuantity,
+  updatingCartItems,
 }) => {
   const [visibleCount, setVisibleCount] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches
@@ -314,6 +374,9 @@ const ProductGrid = ({
           onAdd={() => onAdd(product)}
           onSelect={onSelect}
           renderStars={renderStars}
+          cartQuantity={cartQuantities[String(product.id)] || 0}
+          onUpdateQuantity={onUpdateQuantity}
+          isUpdating={!!updatingCartItems[String(product.id)]}
         />
       ))}
       {(loading || loadingNext) &&
@@ -325,7 +388,14 @@ const ProductGrid = ({
 };
 
 /* Carousel ka chhota card */
-const CarouselCard = ({ product, onAdd, onSelect }) => (
+const CarouselCard = ({
+  product,
+  onAdd,
+  onSelect,
+  cartQuantity,
+  onUpdateQuantity,
+  isUpdating,
+}) => (
   <article
     role="button"
     tabIndex={0}
@@ -344,13 +414,29 @@ const CarouselCard = ({ product, onAdd, onSelect }) => (
     <h3 className="text-[11px] font-semibold text-gray-800 leading-tight mt-1.5 truncate">{product.name}</h3>
     <div className="flex items-center justify-between mt-1 gap-1">
       <span className="text-[10px] font-bold text-gray-800 truncate">{formatProductPrice(product)}</span>
-      <AddButton onAdd={() => onAdd(product)} />
+      {cartQuantity > 0 ? (
+        <QuantityControl
+          product={product}
+          quantity={cartQuantity}
+          onUpdateQuantity={onUpdateQuantity}
+          isUpdating={isUpdating}
+        />
+      ) : (
+        <AddButton onAdd={() => onAdd(product)} />
+      )}
     </div>
   </article>
 );
 
 
-const AutoCarousel = ({ items, onAdd, onSelect }) => {
+const AutoCarousel = ({
+  items,
+  onAdd,
+  onSelect,
+  cartQuantities,
+  onUpdateQuantity,
+  updatingCartItems,
+}) => {
   const [paused, setPaused] = useState(false);
   const resumeTimer = useRef(null);
   useEffect(() => () => clearTimeout(resumeTimer.current), []);
@@ -381,7 +467,15 @@ const AutoCarousel = ({ items, onAdd, onSelect }) => {
         }}
       >
         {track.map((p, i) => (
-          <CarouselCard key={`${p.id}-${i}`} product={p} onAdd={onAdd} onSelect={onSelect} />
+          <CarouselCard
+            key={`${p.id}-${i}`}
+            product={p}
+            onAdd={onAdd}
+            onSelect={onSelect}
+            cartQuantity={cartQuantities[String(p.id)] || 0}
+            onUpdateQuantity={onUpdateQuantity}
+            isUpdating={!!updatingCartItems[String(p.id)]}
+          />
         ))}
       </div>
     </div>
@@ -635,6 +729,67 @@ const GroceryApp = () => {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const [cartSummary, setCartSummary] = useState({ count: 0, total: 0 });
+  const [cartQuantities, setCartQuantities] = useState({});
+  const [updatingCartItems, setUpdatingCartItems] = useState({});
+
+  const refreshCartSummary = async () => {
+    try {
+      const data = await getCart();
+      const items = data?.items || [];
+      setCartQuantities(
+        Object.fromEntries(
+          items.map((item) => [String(item.productId ?? item.id), Number(item.qty) || 1])
+        )
+      );
+      setCartSummary({
+        count: items.reduce((sum, item) => sum + (Number(item.qty) || 1), 0),
+        total: items.reduce(
+          (sum, item) =>
+            sum + (Number(item.price) || Number(item.basePrice) || 0) * (Number(item.qty) || 1),
+          0
+        ),
+      });
+    } catch (error) {
+      console.error("Cart summary load error:", error);
+    }
+  };
+
+  const handleUpdateCartQuantity = async (productId, nextQuantity) => {
+    const id = String(productId);
+    if (updatingCartItems[id]) return;
+
+    setUpdatingCartItems((current) => ({ ...current, [id]: true }));
+    setCartQuantities((current) => {
+      if (nextQuantity > 0) return { ...current, [id]: nextQuantity };
+      const updated = { ...current };
+      delete updated[id];
+      return updated;
+    });
+
+    try {
+      if (nextQuantity > 0) {
+        await updateCartQuantity(id, nextQuantity);
+      } else {
+        await removeFromCart(id);
+      }
+      await refreshCartSummary();
+    } catch (error) {
+      console.error("Cart quantity update error:", error);
+      showToast(error.message || "Cart quantity could not be updated.", { type: "error" });
+      await refreshCartSummary();
+    } finally {
+      setUpdatingCartItems((current) => {
+        const updated = { ...current };
+        delete updated[id];
+        return updated;
+      });
+    }
+  };
+
+  useEffect(() => {
+    refreshCartSummary();
+  }, []);
 
   const showToast = (message, { type = "success", action = null } = {}) => {
     clearTimeout(toastTimer.current);
@@ -733,9 +888,8 @@ const GroceryApp = () => {
   const handleAddToCart = async (product) => {
     try {
       await addToCart(product);
-      showToast(`${product.name} added to cart`, {
-        action: { label: "View cart", onClick: () => navigate("/cart") },
-      });
+      await refreshCartSummary();
+      showToast(`${product.name} added to cart` );
       return true;
     } catch (error) {
       // console.error('Add to cart error:', error);
@@ -1194,6 +1348,7 @@ material-symbols-outlined text-black text-[26px] leading-none
   border-2 border-white/80 transition-transform duration-200 hover:scale-105 active:scale-90" onClick={handleCalculateDistance}>
                 Calculate
               </button>
+              
               <button
                 type="button"
                 onClick={() => navigate("/account")}
@@ -1268,6 +1423,11 @@ material-symbols-outlined text-black text-[26px] leading-none
                   src={Diwali}
                   /> */}
             {/* All Category Icons */}
+            {/* <Snowflake color="red" snowflakeCount={200}/> */}
+            <div className="flex items-center justify-end gap-2">
+              <SnowControls />
+            </div>
+            
             <section className="px-1">
               <div className="grid grid-cols-3 gap-y-2 justify-items-center">
                 {iconSlots.map((item) => (
@@ -1335,6 +1495,9 @@ material-symbols-outlined text-black text-[26px] leading-none
                     items={categoryProducts}
                     onAdd={handleAddToCart}
                     onSelect={setSelectedProduct}
+                    cartQuantities={cartQuantities}
+                    onUpdateQuantity={handleUpdateCartQuantity}
+                    updatingCartItems={updatingCartItems}
                   />
                 </div>
               )}
@@ -1390,10 +1553,45 @@ material-symbols-outlined text-black text-[26px] leading-none
                   renderStars={renderStars}
                   scrollRoot={productScrollRoot}
                   loading={apiProductsLoading}
+                  cartQuantities={cartQuantities}
+                  onUpdateQuantity={handleUpdateCartQuantity}
+                  updatingCartItems={updatingCartItems}
                 />
               )}
             </section>
           </main>
+
+          {cartSummary.count > 0 && (
+            <div
+              className="fixed inset-x-0 z-[90] px-2"
+              style={{
+                bottom: "calc(56px + env(safe-area-inset-bottom, 0px) + 8px)",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => navigate("/cart")}
+                aria-label={`View cart with ${cartSummary.count} items`}
+                className="mx-auto flex h-[58px] w-full max-w-[300px] items-center rounded-2xl bg-[#0C831F] px-3 text-left text-white shadow-[0_6px_18px_rgba(12,131,31,0.28)] transition-[width,transform] duration-300 active:scale-[0.98]"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                  <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
+                </span>
+                <span className="ml-3 flex min-w-0 flex-col">
+                  <span className="text-[10px] font-bold leading-4 uppercase tracking-wide text-white/80">
+                    {cartSummary.count} {cartSummary.count === 1 ? "ITEM" : "ITEMS"}
+                  </span>
+                  <span className="text-[17px] font-bold leading-5">
+                    ₹{Math.round(cartSummary.total).toLocaleString("en-IN")}
+                  </span>
+                </span>
+                <span className="ml-auto flex items-center gap-1 text-[14px] font-bold">
+                  View Cart
+                  <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                </span>
+              </button>
+            </div>
+          )}
 
 
           {selectedProduct &&
@@ -1455,13 +1653,25 @@ material-symbols-outlined text-black text-[26px] leading-none
                         {selectedProduct.description}
                       </p>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => handleAddToCart(selectedProduct)}
-                      className="mt-5 w-full rounded-xl bg-[#F7D61D] px-4 py-3 text-sm font-bold text-gray-900 transition hover:bg-[#edce16] active:scale-[0.99]"
-                    >
-                      Add to cart
-                    </button>
+                    
+                    <div className="mt-5">
+                      {cartQuantities[String(selectedProduct.id)] > 0 ? (
+                        <QuantityControl
+                          product={selectedProduct}
+                          quantity={cartQuantities[String(selectedProduct.id)]}
+                          onUpdateQuantity={handleUpdateCartQuantity}
+                          isUpdating={!!updatingCartItems[String(selectedProduct.id)]}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleAddToCart(selectedProduct)}
+                          className="w-full rounded-xl bg-[#F7D61D] px-4 py-3 text-sm font-bold text-gray-900 transition hover:bg-[#edce16] active:scale-[0.99]"
+                        >
+                          Add to cart
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </section>
               </div>,

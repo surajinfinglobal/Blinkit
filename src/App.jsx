@@ -29,6 +29,15 @@ function AppLayout() {
   const location = useLocation()
 
   useLayoutEffect(() => {
+    try {
+      const settings = JSON.parse(localStorage.getItem('app_settings') || '{}')
+      document.documentElement.classList.toggle('dark-theme', settings.darkMode === true)
+    } catch {
+      document.documentElement.classList.remove('dark-theme')
+    }
+  }, [])
+
+  useLayoutEffect(() => {
     const hideScrollbars = !location.pathname.startsWith('/admin')
     document.documentElement.classList.toggle('app-scrollbars-hidden', hideScrollbars)
 

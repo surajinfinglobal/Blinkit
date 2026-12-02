@@ -116,8 +116,8 @@ const OrderThumb = ({ src, name, size = 40 }) => {
   const showFallback = !src || failed;
   return (
     <div
-      className={`shrink-0 overflow-hidden rounded-lg flex items-center justify-center ${
-        loaded || showFallback ? 'bg-[#ffe9a8]' : 'shimmer'
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#edf1ed] ${
+        loaded || showFallback ? 'bg-[#f4f8ef]' : 'shimmer'
       }`}
       style={{ width: size, height: size }}
     >
@@ -227,19 +227,19 @@ const OngoingCard = ({ order, now, index, onTrack, onRider, onCancel }) => {
 
   return (
     <article
-      className="fade-up relative flex flex-col gap-4 overflow-hidden rounded-[20px] bg-white p-4 shadow-sm"
+      className="fade-up relative flex w-full min-w-0 flex-col gap-3.5 overflow-hidden rounded-2xl border border-[#e9eee9] bg-white p-3.5 shadow-[0_3px_12px_rgba(20,50,24,0.06)] sm:p-4"
       style={{ animationDelay: `${index * 70}ms` }}
     >
       <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#F7D61D]/20 blur-2xl pointer-events-none" />
 
-      <div className="relative flex items-start justify-between gap-2">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[13px] font-semibold">#{order.id}</span>
+      <div className="relative flex min-w-0 items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="shrink-0 text-[12px] font-bold">#{order.id}</span>
             <span className="h-1 w-1 rounded-full bg-[#7f7662]" />
-            <span className="text-[13px] text-[#5f5e61]">{fmtDate(order.placedAt)}</span>
+            <span className="truncate text-[11px] text-[#5f5e61]">{fmtDate(order.placedAt)}</span>
           </div>
-          <h2 className="mt-0.5 text-[20px] font-bold leading-[26px] tracking-[-0.015em]">
+          <h2 className="mt-1 text-[18px] font-bold leading-[23px] tracking-[-0.015em] sm:text-[20px]">
             {stage === 3 ? 'Rider is at your door' : `Arriving in ${mins} min${mins === 1 ? '' : 's'}`}
           </h2>
           <span className="mt-0.5 flex items-center gap-1 text-[12px] text-[#5f5e61]">
@@ -247,30 +247,30 @@ const OngoingCard = ({ order, now, index, onTrack, onRider, onCancel }) => {
             <span className="font-mono font-semibold tabular-nums text-[#1a1c1b]">{fmtCountdown(remaining)}</span> left
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#ffe08f] px-2 py-1 shadow-sm">
+        <div className="flex max-w-[44%] shrink-0 items-center gap-1.5 rounded-full bg-[#fff5cf] px-2 py-1 text-[#584700]">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#755b00] opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#755b00]" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0C831F] opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0C831F]" />
           </span>
-          <span className="text-[11px] font-bold tracking-wide">{STAGE_BADGES[stage]}</span>
+          <span className="truncate text-[10px] font-bold tracking-wide">{STAGE_BADGES[stage]}</span>
         </div>
       </div>
 
       <OrderProgress status={order.rawStatus} />
 
-      <div className="flex flex-col gap-2 rounded-xl bg-[#f4f4f2] p-2">
+      <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-[#edf1ed] bg-[#f8faf8] p-2.5">
         {order.items.map((it) => (
-          <div key={it.id} className="flex items-center justify-between py-1">
+          <div key={it.id} className="flex min-w-0 items-center justify-between gap-2 py-1">
             <div className="flex min-w-0 items-center gap-2">
               <OrderThumb src={it.image} name={it.name} size={40} />
               <div className="flex min-w-0 flex-col">
-                <span className="truncate text-[13px] font-semibold">
+                <span className="truncate text-[12px] font-semibold sm:text-[13px]">
                   {it.name} ({it.unit})
                 </span>
-                <span className="text-[12px] text-[#5f5e61]">Qty: {it.qty}</span>
+                <span className="text-[11px] text-[#5f5e61]">Qty: {it.qty}</span>
               </div>
             </div>
-            <span className="shrink-0 text-[15px] font-bold">₹{inr(it.price * it.qty)}</span>
+            <span className="shrink-0 whitespace-nowrap text-[13px] font-bold sm:text-[15px]">₹{inr(it.price * it.qty)}</span>
           </div>
         ))}
         <div className="mt-1 flex items-center justify-between border-t border-[#e8e8e6] px-1 pt-2 text-[12px]">
@@ -281,22 +281,22 @@ const OngoingCard = ({ order, now, index, onTrack, onRider, onCancel }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-1">
+      <div className="grid grid-cols-2 gap-2 pt-0.5">
         <button
           type="button"
           onClick={onRider}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#e8e8e6] text-[15px] font-bold transition-all active:scale-95"
+          className="flex h-10 min-w-0 items-center justify-center gap-1 rounded-full bg-[#f1f3f1] px-2 text-[13px] font-bold transition-all active:scale-95 sm:h-11 sm:gap-1.5 sm:text-[15px]"
         >
-          <span className="material-symbols-outlined text-[18px]">call</span>
-          <span>Contact Rider</span>
+          <span className="material-symbols-outlined shrink-0 text-[17px]">call</span>
+          <span className="truncate">Contact Rider</span>
         </button>
         <button
           type="button"
           onClick={onTrack}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#F7D61D] text-[15px] font-bold shadow-sm transition-all active:scale-95"
+          className="flex h-10 min-w-0 items-center justify-center gap-1 rounded-full bg-[#F7D61D] px-2 text-[13px] font-bold shadow-sm transition-all active:scale-95 sm:h-11 sm:gap-1.5 sm:text-[15px]"
         >
-          <span className="material-symbols-outlined text-[18px]">navigation</span>
-          <span>Track </span>
+          <span className="material-symbols-outlined shrink-0 text-[17px]">navigation</span>
+          <span className="truncate">Track</span>
         </button>
       </div>
 
@@ -324,27 +324,27 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
 
   return (
     <article
-      className="fade-up flex flex-col gap-3 rounded-[20px] bg-white p-4 shadow-sm"
+      className="fade-up flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-[#e9eee9] bg-white p-3.5 shadow-[0_3px_12px_rgba(20,50,24,0.06)] sm:p-4"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
-      <div className="flex items-start justify-between">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[13px] font-semibold">#{order.id}</span>
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="shrink-0 text-[12px] font-bold">#{order.id}</span>
             <span className="h-1 w-1 rounded-full bg-[#7f7662]" />
-            <span className="text-[12px] text-[#5f5e61]">{fmtDate(order.placedAt)}</span>
+            <span className="truncate text-[11px] text-[#5f5e61]">{fmtDate(order.placedAt)}</span>
           </div>
-          <span className="mt-0.5 text-[12px] text-[#5f5e61]">
+          <span className="mt-1 text-[11px] text-[#5f5e61] sm:text-[12px]">
             {cancelled ? `Refund of ₹${inr(totalOf(order))} processed` : `Delivered in ${order.deliveredInMins} mins`}
           </span>
         </div>
         <div
-          className={`flex items-center gap-1 rounded-full px-2 py-1 ${
-            cancelled ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#0C831F]'
+          className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 ${
+            cancelled ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#eaf5ec] text-[#0C831F]'
           }`}
         >
-          <span className="material-symbols-outlined text-white text-[14px]">{cancelled ? 'close' : 'check'}</span>
-          <span className="text-[11px] text-white font-bold">{cancelled ? 'Cancelled' : 'Delivered'}</span>
+          <span className="material-symbols-outlined text-[14px]">{cancelled ? 'close' : 'check'}</span>
+          <span className="text-[10px] font-bold">{cancelled ? 'Cancelled' : 'Delivered'}</span>
         </div>
       </div>
 
@@ -353,7 +353,7 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex items-center gap-3 rounded-xl bg-[#f4f4f2] p-2 text-left transition active:scale-[0.99]"
+        className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#edf1ed] bg-[#f8faf8] p-2 text-left transition active:scale-[0.99]"
       >
         <OrderThumb src={first.image} name={first.name} size={56} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -361,7 +361,7 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
           <span className="text-[12px] text-[#5f5e61]">{itemCountOf(order)} items in total</span>
         </div>
         <div className="flex shrink-0 flex-col items-end">
-          <span className="text-[17px] font-bold">₹{inr(totalOf(order))}</span>
+          <span className="text-[15px] font-bold sm:text-[17px]">₹{inr(totalOf(order))}</span>
           <span
             className={`material-symbols-outlined text-[18px] text-[#5f5e61] transition-transform duration-300 ${
               open ? 'rotate-180' : ''
@@ -375,9 +375,9 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
       {/* Expanded items */}
       <div className={`grid transition-all duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
         <div className="min-h-0 overflow-hidden">
-          <div className="flex flex-col gap-2 pb-1">
+          <div className="flex flex-col gap-2 rounded-xl bg-[#f8faf8] p-2.5 pb-3">
             {order.items.map((it) => (
-              <div key={it.id} className="flex items-center gap-2.5">
+              <div key={it.id} className="flex min-w-0 items-center gap-2.5">
                 <OrderThumb src={it.image} name={it.name} size={36} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12px] font-semibold">{it.name}</p>
@@ -385,7 +385,7 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
                     {it.unit} × {it.qty}
                   </p>
                 </div>
-                <span className="text-[13px] font-bold">₹{inr(it.price * it.qty)}</span>
+                <span className="shrink-0 whitespace-nowrap text-[12px] font-bold">₹{inr(it.price * it.qty)}</span>
               </div>
             ))}
             <p className="mt-1 text-[11px] text-[#5f5e61]">Paid via {order.payment}</p>
@@ -400,8 +400,8 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-1">
-        <div className="flex gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <button type="button" onClick={onInvoice} className="flex items-center gap-1 text-[13px] font-semibold active:opacity-60">
             <span className="material-symbols-outlined text-[16px]">receipt</span> {cancelled ? 'Receipt' : 'Invoice'}
           </button>

@@ -21,6 +21,128 @@ html, body, #root { font-family: 'Outfit', sans-serif; }
 
 html, body { background-color: #F5F7FA; }
 
+html.dark-theme {
+  color-scheme: dark;
+  background-color: #111827;
+}
+
+html.dark-theme body,
+html.dark-theme #root {
+  background-color: #111827;
+  color: #f3f4f6;
+}
+
+html.dark-theme .bg-white,
+html.dark-theme [class~="bg-white/95"] {
+  background-color: #1f2937 !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]"],
+html.dark-theme .bg-brand-yellow {
+  background-color: #665200 !important;
+}
+
+html.dark-theme [class*="from-[#F7D61D]"] {
+  background-image: linear-gradient(to bottom, #665200, #665200) !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]/10"] {
+  background-color: rgb(102 82 0 / 10%) !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]/15"] {
+  background-color: rgb(102 82 0 / 15%) !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]/20"] {
+  background-color: rgb(102 82 0 / 20%) !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]/25"] {
+  background-color: rgb(102 82 0 / 25%) !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]/30"] {
+  background-color: rgb(102 82 0 / 30%) !important;
+}
+
+html.dark-theme [class~="bg-[#F7D61D]/50"] {
+  background-color: rgb(102 82 0 / 50%) !important;
+}
+
+html.dark-theme [class~="hover:bg-[#F7D61D]"]:hover,
+html.dark-theme [class~="hover:bg-[#edce16]"]:hover,
+html.dark-theme [class~="hover:bg-[#E3C21A]"]:hover {
+  background-color: #665200 !important;
+}
+
+html.dark-theme [class*="bg-[#F5F7FA]"] {
+  background-color: #111827 !important;
+}
+
+html.dark-theme .bg-gray-50 {
+  background-color: #111827 !important;
+}
+
+html.dark-theme .bg-gray-100 {
+  background-color: #1f2937 !important;
+}
+
+html.dark-theme .bg-gray-200,
+html.dark-theme .bg-neutral-200 {
+  background-color: #374151 !important;
+}
+
+html.dark-theme .bg-neutral-50 {
+  background-color: #111827 !important;
+}
+
+html.dark-theme .bg-neutral-100 {
+  background-color: #1f2937 !important;
+}
+
+html.dark-theme .text-gray-900,
+html.dark-theme .text-gray-800,
+html.dark-theme .text-gray-700,
+html.dark-theme .text-slate-900,
+html.dark-theme .text-slate-800,
+html.dark-theme .text-neutral-800,
+html.dark-theme .text-neutral-700 {
+  color: #f3f4f6 !important;
+}
+
+html.dark-theme .text-gray-600,
+html.dark-theme .text-gray-500,
+html.dark-theme .text-gray-400,
+html.dark-theme .text-slate-600,
+html.dark-theme .text-slate-500,
+html.dark-theme .text-slate-400,
+html.dark-theme .text-neutral-600,
+html.dark-theme .text-neutral-500,
+html.dark-theme .text-neutral-400 {
+  color: #cbd5e1 !important;
+}
+
+html.dark-theme .text-gray-300 {
+  color: #9ca3af !important;
+}
+
+html.dark-theme .text-black,
+html.dark-theme [class~="text-black/85"],
+html.dark-theme [class~="text-black/80"],
+html.dark-theme [class~="text-black/70"],
+html.dark-theme [class~="text-black/60"] {
+  color: #f9fafb !important;
+}
+
+html.dark-theme .border-gray-100,
+html.dark-theme .border-gray-200,
+html.dark-theme .border-neutral-200,
+html.dark-theme .border-neutral-300,
+html.dark-theme .divide-gray-100 > :not(:last-child) {
+  border-color: #374151 !important;
+}
+
 html.app-scrollbars-hidden,
 html.app-scrollbars-hidden body,
 html.app-scrollbars-hidden #root,
