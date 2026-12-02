@@ -93,7 +93,7 @@ const SnowfallCanvas = ({ intensity = "magical", windEnabled = false }) => {
     render();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);snowLabels
+      cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", handleResize);
     };
   }, [intensity, windEnabled]);

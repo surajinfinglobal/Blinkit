@@ -750,7 +750,7 @@ export default function UserProfile() {
   const updateSettings = (next) => {
     setSettings(next);
     writeJSON('app_settings', next);
-    document.documentElement.classList.toggle('dark-theme', next.darkMode === true);
+    window.dispatchEvent(new Event('app-settings-change'));
   };
 
   const saveUser = (next) => {

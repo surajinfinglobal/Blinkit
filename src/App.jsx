@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import AdminPanel from '../admin/AdminPanel'
 import StartScreen from './pages/StartScreen.jsx'
@@ -25,17 +25,48 @@ import Deleverd from './pages/Deleverd.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import LocationChip from './components/LocationChip';
 
+const AUTHENTICATED_PATHS = new Set([
+  '/home',
+  '/pulsesplash',
+  '/location',
+  '/cart',
+  '/myorders',
+  '/wishlist',
+  '/receipt',
+  '/confirmorder',
+  '/trackorder',
+  '/deleverd',
+  '/checkoutpayment',
+  '/account',
+])
+
+const readDarkModeSetting = () => {
+  try {
+    return JSON.parse(localStorage.getItem('app_settings') || '{}')?.darkMode === true
+  } catch {
+    return false
+  }
+}
+
 function AppLayout() {
   const location = useLocation()
+  const [darkMode, setDarkMode] = useState(readDarkModeSetting)
+  const routePath = location.pathname.replace(/\/+$/, '').toLowerCase()
+  const isAuthenticatedPage = AUTHENTICATED_PATHS.has(routePath)
+
+  useEffect(() => {
+    const refreshDarkMode = () => setDarkMode(readDarkModeSetting())
+    window.addEventListener('app-settings-change', refreshDarkMode)
+
+    return () => window.removeEventListener('app-settings-change', refreshDarkMode)
+  }, [])
 
   useLayoutEffect(() => {
-    try {
-      const settings = JSON.parse(localStorage.getItem('app_settings') || '{}')
-      document.documentElement.classList.toggle('dark-theme', settings.darkMode === true)
-    } catch {
-      document.documentElement.classList.remove('dark-theme')
-    }
-  }, [])
+    document.documentElement.classList.toggle(
+      'app-dark-theme',
+      isAuthenticatedPage && darkMode
+    )
+  }, [darkMode, isAuthenticatedPage])
 
   useLayoutEffect(() => {
     const hideScrollbars = !location.pathname.startsWith('/admin')
