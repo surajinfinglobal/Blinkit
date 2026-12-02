@@ -136,7 +136,7 @@ const SnowControls = () => {
         onClick={handleCycleSnow}
         title="Change Snowfall Intensity"
         aria-label={`Snowfall intensity: ${snowLabels[snowIntensity]}. Click to change.`}
-        className="header-in flex items-center gap-1 px-2.5 h-9 rounded-full text-[11px] font-bold bg-black/90 hover:bg-black text-[#F7D61D] shadow-md transition-all active:scale-95"
+        className="header-in flex items-center gap-1 px-2.5 h-9 rounded-full text-[11px] font-bold bg-white/90 hover:bg-black text-dark shadow-md transition-all active:scale-95"
       >
         <span
           className={`material-symbols-outlined text-[16px] leading-none ${
