@@ -3,7 +3,6 @@ const { createHash } = require('node:crypto');
 const router = express.Router();
 const redisClient = require('../config/redis.js');
 
-const CACHE_TTL_SECONDS = 2 * 24 * 60 * 60;
 const CATALOG_COORDINATES = { lat: 12.9716, lon: 77.5946 };
 
 router.get('/search', async (req, res) => {
@@ -32,6 +31,12 @@ router.get('/search', async (req, res) => {
       try {
         const cached = await redisClient.get(cacheKey);
         if (cached) {
+          try {
+            await redisClient.persist(cacheKey);
+          } catch (error) {
+            console.error('Product cache persistence error:', error);
+          }
+
           return res.json(JSON.parse(cached));
         }
       } catch (error) {
@@ -65,9 +70,7 @@ router.get('/search', async (req, res) => {
 
     if (redisClient.isReady) {
       try {
-        await redisClient.set(cacheKey, JSON.stringify(data), {
-          EX: CACHE_TTL_SECONDS,
-        });
+        await redisClient.set(cacheKey, JSON.stringify(data));
       } catch (error) {
         console.error('Product cache write error:', error);
       }
