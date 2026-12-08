@@ -78,7 +78,6 @@ function AppLayout() {
   const showBottomNav = [
     '/home',
     '/cart',
-    '/MyOrders',
     '/account',
     '/wishlist',
   ].includes(location.pathname)

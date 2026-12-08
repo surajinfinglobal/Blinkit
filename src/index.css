@@ -12,6 +12,31 @@
   --printer-inset: 0.75rem;
 }
 
+.glass-effect {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  box-shadow:
+    0 6px 6px rgba(0, 0, 0, 0.2),
+    0 0 20px rgba(0, 0, 0, 0.1),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 5px rgba(255, 255, 255, 0.75);
+}
+
+.glass-effect::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  filter: url(#glass-effect-distortion);
+  content: "";
+  pointer-events: none;
+}
+
 .btn-green-theme { background-color: #0C831F; color: #ffffff; }
 .btn-green-theme:active { background-color: #0C831F; }
 
@@ -277,3 +302,31 @@ html.app-scrollbars-hidden *::-webkit-scrollbar {
     padding-bottom: 0;
   }
 }
+/* Left se Right chalne ke liye */
+@keyframes deerSlide {
+  0% {
+    transform: translateX(-150px);
+  }
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+/* Chhalang (Jump) lagane ke liye */
+@keyframes deerJump {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(-6deg); /* -18px jump height hai */
+  }
+}
+
+.animate-deer-slide {
+  animation: deerSlide 8s linear infinite; /* 8s speed hai */
+}
+
+.animate-deer-jump {
+  animation: deerJump 0.55s ease-in-out infinite; /* 0.55s ek jump ki speed */
+}
+

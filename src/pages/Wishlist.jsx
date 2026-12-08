@@ -12,7 +12,8 @@ import {
   removeFavoriteAPI,
   addFavoriteAPI,
 } from "../services/favoriteService.js";
-import { productsByCategory } from "../services/homeData.js";
+import { categories as productCategories, productsByCategory } from "../services/homeData.js";
+import { searchProducts } from "../services/productApi.js";
 
 const CATEGORY_LABELS = {
   vegetables: "Vegetables",
@@ -28,7 +29,6 @@ const SORT_OPTIONS = [
 ];
 
 const PRODUCT_CATALOG = Object.values(productsByCategory).flat();
-const PRODUCTS_BY_ID = new Map(PRODUCT_CATALOG.map((product) => [product.id, product]));
 
 /* ================= SCREEN ================= */
 
@@ -76,8 +76,26 @@ const FavouriteScreen = () => {
     const loadFavorites = async () => {
       try {
         const favoriteIds = await getFavoritesAPI();
+        if (favoriteIds.length === 0) {
+          if (!cancelled) setProducts([]);
+          return;
+        }
+
+        const catalogResults = await Promise.allSettled(
+          productCategories.map((category) => searchProducts(category))
+        );
+        const catalogProducts = catalogResults
+          .filter((result) => result.status === "fulfilled")
+          .flatMap((result) => result.value);
+        if (catalogProducts.length === 0 && catalogResults.every((result) => result.status === "rejected")) {
+          throw catalogResults[0].reason;
+        }
+
+        const productsById = new Map(
+          [...PRODUCT_CATALOG, ...catalogProducts].map((product) => [String(product.id), product])
+        );
         const favoriteProducts = favoriteIds
-          .map((id) => PRODUCTS_BY_ID.get(String(id)))
+          .map((id) => productsById.get(String(id)))
           .filter(Boolean);
         if (!cancelled) setProducts(favoriteProducts);
       } catch (error) {

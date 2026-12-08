@@ -922,7 +922,7 @@ const CartScreen = () => {
                     <button
                       onClick={handlePay}
                       disabled={payState !== "idle" || isEmpty || anyBusy}
-                      className={`flex-1 max-w-[200px] h-11 bg-[#0C831F] text-white rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md hover:bg-[#259535] active:scale-[0.98] transition-all disabled:opacity-70 ${payState === "idle" && !anyBusy ? "pay-shine" : ""}`}
+                      className={`flex-1 max-w-[200px] h-11  bg-[#0C831F] text-white rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md hover:bg-[#259535] active:scale-[0.98] transition-all disabled:opacity-70 ${payState === "idle" && !anyBusy ? "pay-shine" : ""}`}
                     >
                       {payState === "idle" && (
                         <>

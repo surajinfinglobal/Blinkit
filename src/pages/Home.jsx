@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import snow from '../assets/festivals/Blinkit Christmas Snowball Fun.png'
+import SnowAnimate from '../assets/festivals/Festive Snowball.gif';
+import Deer from '../assets/festivals/deer.png';
+import MerryChristmas from '../assets/festivals/merry-christmas.jpg';
 import santa from '../assets/festivals/sweatshirt designs.png'
 import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
@@ -12,6 +15,7 @@ import ElectronicsIcon from '../assets/icons2/Electronics.png';
 import Lenis from 'lenis';
 
 // import Snowflake from 'react-snowfall'
+
 import SnowControls from '../components/SnowControls.jsx';
 import BabyCareIcon from '../assets/icons/Baby_Care.png';
 import BeautyWellnessIcon from '../assets/icons/Beauty_Wellness.png';
@@ -1449,17 +1453,20 @@ material-symbols-outlined text-black text-[26px] leading-none
               </button>
             </div>
           </header>
+            {/* <img src={Deer} alt="Deer" className="w-50 z-50 object-contain mix-blend-multiply pointer-events-none select-none" /> */}
 
           
           {/* ---------- Scrollable Content ---------- */}
           <main ref={setProductScrollRoot} className="min-h-0 flex-1 overflow-y-auto no-scrollbar px-3 py-3 pb-24">
             <div ref={productScrollContentRef} className="space-y-4">
             <div className="relative">
+              
               <img
                 alt="Fast and fresh grocery delivery"
                 className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
-                src={snow}
+                src={SnowAnimate}
               />
+              
               <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
                 <SnowControls />
               </div>
@@ -1516,33 +1523,53 @@ material-symbols-outlined text-black text-[26px] leading-none
                 );
               })}
             </nav>
-            
+            <img
+                alt="Fast and fresh grocery delivery"
+                className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
+                src={snow}
+              />
+              
+
+              
 
             {/* Products Section */}
-            <section className="pt-1">
-              {/* ---------- Auto Carousel (isi category ka data repeat hota hai) ---------- */}
-              {activeCategory !== "All" && !searchQuery && categoryProducts.length > 0 && (
-                <div key={`carousel-${activeCategory}`} className="mb-4 fade-up">
-                  <div className="flex items-center justify-between mb-1.5 px-1">
-                    <h2 className="flex items-center gap-2 text-[14px] font-extrabold text-gray-900 tracking-tight">
-                      <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-[#F7D61D] opacity-75 animate-ping"></span>
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7D61D]"></span>
-                      </span>
-                      Popular in {activeCategory}
-                    </h2>
-                    <span className="text-[10px] text-gray-400 font-medium">Hold to pause</span>
-                  </div>
-                  <AutoCarousel
-                    items={categoryProducts}
-                    onAdd={handleAddToCart}
-                    onSelect={setSelectedProduct}
-                    cartQuantities={cartQuantities}
-                    onUpdateQuantity={handleUpdateCartQuantity}
-                    updatingCartItems={updatingCartItems}
-                  />
-                </div>
-              )}
+            <section className="pt-1 overflow-x-hidden"> {/* overflow-x-hidden lagana zaroori hai taaki horizontal scrollbar na aaye */}
+  {/* ---------- Auto Carousel (isi category ka data repeat hota hai) ---------- */}
+  {activeCategory !== "All" && !searchQuery && categoryProducts.length > 0 && (
+    <div key={`carousel-${activeCategory}`} className="mb-4 fade-up">
+      <div className="flex items-center justify-between mb-1.5 px-1">
+        <h2 className="flex items-center gap-2 text-[14px] font-extrabold text-gray-900 tracking-tight">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#F7D61D] opacity-75 animate-ping"></span>
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7D61D]"></span>
+          </span>
+          Popular in {activeCategory}
+        </h2>
+        <span className="text-[10px] text-gray-400 font-medium">Hold to pause</span>
+      </div>
+      
+      <AutoCarousel
+        items={categoryProducts}
+        onAdd={handleAddToCart}
+        onSelect={setSelectedProduct}
+        cartQuantities={cartQuantities}
+        onUpdateQuantity={handleUpdateCartQuantity}
+        updatingCartItems={updatingCartItems}
+      />
+
+      {/* Deer Slide + Jump Container */}
+      <div className="w-full overflow-hidden pt-5">
+        <div className="inline-block animate-deer-slide">
+          <img
+            alt="Fast and fresh grocery delivery"
+            className="w-54 object-contain mix-blend-multiply pointer-events-none select-none animate-deer-jump"
+            src={Deer}
+          />
+        </div>
+      </div>
+    </div>
+  )}
+
 
               <div className="flex items-baseline justify-between mb-3 px-1">
                 <h2 className="text-[16px] font-extrabold text-gray-900 tracking-tight">
@@ -1615,7 +1642,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                 type="button"
                 onClick={() => navigate("/cart")}
                 aria-label={`View cart with ${cartSummary.count} items`}
-                className="mx-auto flex h-[58px] w-full max-w-[300px] items-center rounded-2xl bg-[#0C831F] px-3 text-left text-white shadow-[0_6px_18px_rgba(12,131,31,0.28)] transition-[width,transform] duration-300 active:scale-[0.98]"
+                className=" mx-auto flex h-[58px] w-full mb-8 max-w-[300px] items-center rounded-2xl bg-[#0C831F] px-3 text-left text-white shadow-[0_6px_18px_rgba(12,131,31,0.28)] transition-[width,transform] duration-300 active:scale-[0.98]"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
                   <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
