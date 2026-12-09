@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { RIDER_STATUS } from "../data/adminData";
-import AddRiderDrawer from "../components/AddRiderDrawer";
 
 const statusPill = (status) => {
   const cfg = RIDER_STATUS[status] || RIDER_STATUS["available"];
@@ -24,11 +23,9 @@ export default function FleetSection(props) {
 
   const riders = ridersProp?.length ? ridersProp : data?.riders || [];
   const loadingRiders = loadingProp !== undefined ? loadingProp : data?.loadingRiders || false;
-  const onAddRider = onAddRiderProp || data?.addRider;
 
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return riders.filter((r) => {
@@ -40,13 +37,6 @@ export default function FleetSection(props) {
       return matchesQuery && matchesStatus;
     });
   }, [riders, query, statusFilter]);
-
-  const handleSubmit = (form) => {
-    if (typeof onAddRider === "function") {
-      onAddRider(form);
-    }
-    setDrawerOpen(false);
-  };
 
   return (
     <section className="flex flex-col gap-space-lg">
@@ -83,7 +73,8 @@ export default function FleetSection(props) {
             <option value="break">On Break</option>
           </select>
           <button
-            onClick={() => setDrawerOpen(true)}
+            type="button"
+            onClick={onAddRiderProp}
             className="flex h-11 items-center gap-2 rounded-xl bg-primary-container px-4 font-label-md text-label-md font-bold text-on-primary-container shadow-[0_4px_16px_-6px_rgba(248,203,70,0.9)] transition-all hover:bg-[#ebbd35] active:scale-[0.98]"
           >
             <span className="material-symbols-outlined text-[18px]">person_add</span>
@@ -213,7 +204,6 @@ export default function FleetSection(props) {
         </div>
       </div>
 
-      <AddRiderDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onSubmit={handleSubmit} />
     </section>
   );
 }

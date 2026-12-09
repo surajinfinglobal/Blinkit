@@ -114,7 +114,7 @@ function BottomNav({ cartCount = 0 }) {
 
       <nav
         aria-label="Primary"
-        className="nav-in rounded-xl max-w-90 m-6 fixed inset-x-0 bottom-0 z-[100] isolate overflow-hidden border-t border-white/50 bg-transparent shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
+        className="nav-in fixed bottom-6 left-1/2 z-[100] w-[calc(100%-3rem)] max-w-90 -translate-x-1/2 isolate overflow-hidden rounded-xl border-t border-white/50 bg-transparent shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="nav-glass-filter" aria-hidden="true" />

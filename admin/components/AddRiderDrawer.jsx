@@ -9,6 +9,7 @@ const label = "mb-1 block font-label-sm text-label-sm font-bold uppercase tracki
 export default function AddRiderDrawer({ open, onClose, onSubmit }) {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const nameRef = useRef(null);
 
   const set = (k) => (e) => {
@@ -19,31 +20,43 @@ export default function AddRiderDrawer({ open, onClose, onSubmit }) {
   // Esc se close + open hone par pehle field par focus
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && !isSubmitting && onClose();
     window.addEventListener("keydown", onKey);
     const t = setTimeout(() => nameRef.current?.focus(), 320);
     return () => {
       window.removeEventListener("keydown", onKey);
       clearTimeout(t);
     };
-  }, [open, onClose]);
+  }, [open, onClose, isSubmitting]);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const digits = form.phone.replace(/\D/g, "");
     if (form.name.trim().length < 2) return setError("Rider ka poora naam likho");
     if (digits.length < 10) return setError("Valid 10-digit phone number daalo");
     if (form.dl.trim().length < 6) return setError("Valid driving license number daalo");
-    onSubmit(form);
-    setForm(EMPTY);
+
+    setIsSubmitting(true);
     setError("");
-    onClose();
+    try {
+      await onSubmit(form);
+      setForm(EMPTY);
+      onClose();
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Rider onboard karne mein error aaya"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div
       aria-hidden={!open}
-      onClick={onClose}
+      onClick={isSubmitting ? undefined : onClose}
       className={`fixed inset-0 z-[55] flex items-center justify-end bg-on-background/40 backdrop-blur-sm transition-all duration-300 ${
         open ? "visible opacity-100" : "invisible opacity-0"
       }`}
@@ -68,7 +81,7 @@ export default function AddRiderDrawer({ open, onClose, onSubmit }) {
                 <p className="font-body-sm text-body-sm text-on-surface-variant">KYC verification &amp; Dark Store pod allocation</p>
               </div>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container text-on-surface-variant transition-all hover:rotate-90 hover:bg-surface-container-high hover:text-on-surface">
+            <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container text-on-surface-variant transition-all hover:rotate-90 hover:bg-surface-container-high hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50">
               <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
           </div>
@@ -138,10 +151,10 @@ export default function AddRiderDrawer({ open, onClose, onSubmit }) {
             )}
 
             <div className="flex items-center gap-3 pt-4">
-              <button type="submit" className="h-12 flex-1 rounded-xl bg-primary-container font-label-md text-label-md font-bold text-on-primary-container shadow-[0_4px_16px_-4px_rgba(248,203,70,0.5)] transition-all hover:bg-[#ebbd35] active:scale-[0.98]">
-                Submit &amp; Onboard Partner
+              <button type="submit" disabled={isSubmitting} className="h-12 flex-1 rounded-xl bg-primary-container font-label-md text-label-md font-bold text-on-primary-container shadow-[0_4px_16px_-4px_rgba(248,203,70,0.5)] transition-all hover:bg-[#ebbd35] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60">
+                {isSubmitting ? "Submitting..." : "Submit & Onboard Partner"}
               </button>
-              <button type="button" onClick={onClose} className="h-12 rounded-xl bg-surface-container px-5 font-label-md text-label-md font-bold text-on-surface transition-all hover:bg-surface-container-high">
+              <button type="button" onClick={onClose} disabled={isSubmitting} className="h-12 rounded-xl bg-surface-container px-5 font-label-md text-label-md font-bold text-on-surface transition-all hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-50">
                 Cancel
               </button>
             </div>

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { INITIAL_ORDERS, INITIAL_CUSTOMERS, ORDER_STATUSES } from "../data/adminData";
 import { getAllUsers } from "../services/userService";
 import { getAllOrders } from "../services/orderService";
-import { fetchRiders } from "../services/riderService";
+import { createRider as createRiderAPI, fetchRiders } from "../services/riderService";
 import { updateOrderStatusAPI,assignRiderAPI } from "../services/adminOrderService";
 import adminSocket, { connectAdminSocket } from "../services/adminSocket";
 
@@ -259,24 +259,9 @@ export default function useAdminData(notify) {
     await changeOrderStatus(id, "cancelled");
   };
 
-  const addRider = (form) => {
-    const rider = {
-      id: `r${Date.now()}`,
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      hub: form.hub,
-      shift: form.shift,
-      vehicle: form.vehicle,
-      reg: form.dl.trim(),
-      battery: 100,
-      speed: 0,
-      status: "available",
-      mission: null,
-      drops: 0,
-      earned: 0,
-      isNew: true,
-    };
-    setRiders((prev) => [rider, ...prev]);
+  const addRider = async (form) => {
+    const rider = await createRiderAPI(form);
+    setRiders((prev) => [rider, ...prev.filter((existing) => existing.id !== rider.id)]);
     notify(`Rider Partner ${rider.name} onboarded successfully!`, "check_circle");
     return rider;
   };
