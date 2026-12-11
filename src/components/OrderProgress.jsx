@@ -30,9 +30,9 @@ export default function OrderProgress({ status = "received", className = "" }) {
         <>
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[13px] font-semibold text-[#121c2a]">Order progress</span>
-            <span className="text-[10px] font-semibold uppercase text-[#0C831F]">
+            {/* <span className="text-[10px] font-semibold uppercase text-[#0C831F]">
               Step {activeIndex + 1} of {ORDER_STEPS.length}
-            </span>
+            </span> */}
           </div>
           <div className="relative grid grid-cols-4">
             <div className="absolute left-[12.5%] right-[12.5%] top-3.5 h-1 rounded-full bg-[#e8e8e6]">

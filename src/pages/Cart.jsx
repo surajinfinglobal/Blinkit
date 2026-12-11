@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
 import PulseSplash from '../components/PulseSplash.jsx';
 import EmptyCart from '../assets/Blinkit _Empty _Cart.png'
+import ServerErrorImage from '../components/ServerErrorImage.jsx'
+
 import FreeDeliveryProgress, {
   DEFAULT_FREE_DELIVERY_AT,
 } from '../components/FreeDeliveryProgress.jsx';
@@ -308,7 +310,6 @@ const CartScreen = () => {
         console.error("Cart load error:", error);
         if (!cancelled)
           setCartError("Something Went Wrong");
-        //  setCartError(error.message || "Cart load nahi ho paya.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -627,17 +628,10 @@ const CartScreen = () => {
               {/* ---------- Error ---------- */}
               {cartError && (
                 <div className="px-4 mb-4 fade-up">
-                  <div className="bg-[#ffdad6] text-[#93000a] rounded-xl p-3 flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[22px]">error</span>
-                    <p className="flex-1 text-[12px] leading-4 font-medium">{cartError}</p>
-                    <button
-                      type="button"
-                      onClick={() => setReloadKey((k) => k + 1)}
-                      className="text-[12px] font-bold px-3 py-1.5 rounded-lg bg-white/70 active:scale-95 transition-transform"
-                    >
-                      Retry
-                    </button>
-                  </div>
+                    <ServerErrorImage
+                      alt="404 Page Not Found"
+                      className="w-full max-w-5xl mx-auto object-contain mix-blend-multiply "
+                    />
                 </div>
               )}
 

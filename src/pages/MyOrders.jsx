@@ -5,6 +5,7 @@ import BottomNav from '../components/BottomNav.jsx';
 import PulseSplash from '../components/PulseSplash.jsx';
 import OrderProgress from '../components/OrderProgress.jsx';
 import {getMyOrdersAPI,cancelOrderAPI} from "../services/orderplaceService.js"
+import ServerErrorImage from '../components/ServerErrorImage.jsx'
 import NoOrder from '../assets/Blinkit _No_ Orders.png'
 import { addToCart, updateCartQuantity } from '../services/cartService';
 import socket, { connectSocket } from '../socket.js';
@@ -932,7 +933,6 @@ export default function MyOrders() {
 
   useEffect(() => {
     if (!hasOngoing) return;
-    // const id = setInterval(() => setReloadOrders((attempt) => attempt + 1), 15000);
     const id = setInterval(() => setReloadOrders((attempt) => attempt + 1), 60000);
     return () => clearInterval(id);
   }, [hasOngoing]);
@@ -1216,18 +1216,16 @@ export default function MyOrders() {
                 <PulseSplash/>
               ) : ordersError ? (
                 <div role="alert" className="fade-up mt-4 flex flex-col items-center px-4 py-12 text-center">
-                  <h2 className="mb-2 text-[18px] font-bold">Orders load nahi ho sake</h2>
-                  <p className="mb-5 max-w-[300px] text-[14px] text-[#5f5e61]">{ordersError}</p>
-                  <button
-                    type="button"
+                  <div className="fade-up -mt-2 flex flex-col items-center justify-start rounded-2xl bg-[#F5F7FA] px-2 pb-24 pt-0 text-center" onClick={() => navigate('/home')}>
+                  <ServerErrorImage
                     onClick={() => {
                       setLoading(true);
                       setReloadOrders((attempt) => attempt + 1);
                     }}
-                    className="rounded-full bg-[#F7D61D] px-6 py-3 text-[15px] font-bold shadow-sm transition-all active:scale-95"
-                  >
-                    Try Again
-                  </button>
+                    alt="Server Error"
+                    className="h-auto w-full max-w-[420px] mix-blend-multiply"
+                  />
+                </div>
                 </div>
               ) : isOrdersEmpty ? (
                 <div className="fade-up -mt-2 flex flex-col items-center justify-start rounded-2xl bg-[#F5F7FA] px-2 pb-24 pt-0 text-center" onClick={() => navigate('/home')}>

@@ -5,6 +5,7 @@ import { getMyOrdersAPI } from "../services/orderplaceService.js";
 import { getUserProfile } from '../services/api';
 import { getAddressesAPI } from '../services/addressService.js';
 import { disconnectSocket } from '../socket.js';
+import ServerErrorImage from '../components/ServerErrorImage.jsx'
 
 /* ================= CONFIG / DUMMY DATA ================= */
 
@@ -250,14 +251,12 @@ function Toggle({ checked, onChange, label, checkedClass = 'bg-[#F7D61D]' }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${
-        checked ? checkedClass : 'bg-gray-200'
-      }`}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${checked ? checkedClass : 'bg-gray-200'
+        }`}
     >
       <span
-        className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-300 ${
-          checked ? 'translate-x-5' : 'translate-x-0'
-        }`}
+        className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-300 ${checked ? 'translate-x-5' : 'translate-x-0'
+          }`}
       />
     </button>
   );
@@ -418,11 +417,10 @@ function SettingsSheet({ settings, onChange, onClose }) {
             key={l}
             type="button"
             onClick={() => onChange({ ...settings, language: l })}
-            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${
-              settings.language === l
+            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${settings.language === l
                 ? 'border-[#F7D61D] bg-[#F7D61D] text-black'
                 : 'border-gray-200 bg-white text-gray-500'
-            }`}
+              }`}
           >
             {l}
           </button>
@@ -478,9 +476,8 @@ function RateSheet({ onClose, onToast }) {
                 <svg
                   key={n <= shown ? `on-${n}-${rating}` : `off-${n}`}
                   viewBox="0 0 24 24"
-                  className={`h-10 w-10 transition-colors duration-200 ${
-                    n <= shown ? 'fill-[#F7D61D] star-pop' : 'fill-gray-200'
-                  }`}
+                  className={`h-10 w-10 transition-colors duration-200 ${n <= shown ? 'fill-[#F7D61D] star-pop' : 'fill-gray-200'
+                    }`}
                 >
                   <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                 </svg>
@@ -678,7 +675,7 @@ function EditSheet({ user, onSave, onClose }) {
 
 
 export default function UserProfile() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const [user, setUser] = useState(loadUser());
   const [ordersCount, setOrdersCount] = useState(0);
   const [savedAddresses, setSavedAddresses] = useState([]);
@@ -839,53 +836,59 @@ export default function UserProfile() {
       </div>
 
       {/* ================= Profile menu ================= */}
-      <main className="mx-auto w-full max-w-2xl px-4 pb-6 pt-4">
-        {statsError && (
-          <div role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-[12px] text-red-700">
-            Profile details load nahi ho paye: {statsError}
-          </div>
-        )}
-        <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-          <ul className="divide-y divide-gray-100">
-            {menuItems.map((item, i) => (
-              <li key={item.id} className="fade-up" style={{ animationDelay: `${180 + i * 55}ms` }}>
-                <button
-                  type="button"
-                  onClick={() => handleMenuClick(item)}
-                  className="group flex w-full items-center px-4 py-3.5 text-left transition-colors hover:bg-gray-50 active:bg-gray-100"
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-active:scale-95 ${
-                      item.danger ? 'bg-red-50 text-red-500' : 'bg-[#FFF6D6] text-[#D9A400]'
-                    }`}
-                  >
-                    {item.icon}
-                  </span>
+      {statsError ? (
+        <div className="mx-auto flex w-full max-w-2xl justify-center px-4 py-10">
+          <ServerErrorImage
+            alt="Server Error"
+            className="h-auto w-full max-w-[420px] mix-blend-multiply"
+          />
+        </div>
 
-                  <span className="ml-3 flex-1">
-                    <span className={`block text-sm font-semibold ${item.danger ? 'text-red-500' : 'text-gray-800'}`}>
-                      {item.label}
+      ) : (
+        <main className="mx-auto w-full max-w-2xl px-4 pb-6 pt-4">
+          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <ul className="divide-y divide-gray-100">
+              {menuItems.map((item, i) => (
+                <li key={item.id} className="fade-up" style={{ animationDelay: `${180 + i * 55}ms` }}>
+                  <button
+                    type="button"
+                    onClick={() => handleMenuClick(item)}
+                    className="group flex w-full items-center px-4 py-3.5 text-left transition-colors hover:bg-gray-50 active:bg-gray-100"
+                  >
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-active:scale-95 ${item.danger ? 'bg-red-50 text-red-500' : 'bg-[#FFF6D6] text-[#D9A400]'
+                        }`}
+                    >
+                      {item.icon}
                     </span>
-                    <span className="block text-[11px] text-gray-400">{item.hint}</span>
-                  </span>
 
-                  <svg
-                    className="h-4 w-4 text-gray-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-gray-500"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+                    <span className="ml-3 flex-1">
+                      <span className={`block text-sm font-semibold ${item.danger ? 'text-red-500' : 'text-gray-800'}`}>
+                        {item.label}
+                      </span>
+                      <span className="block text-[11px] text-gray-400">{item.hint}</span>
+                    </span>
 
-        <p className="mt-5 text-center text-xs text-gray-400">Design and Development by Suraj</p>
-      </main>
+                    <svg
+                      className="h-4 w-4 text-gray-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-gray-500"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <p className="mt-5 text-center text-xs text-gray-400">Design and Development by Suraj</p>
+        </main>
+      )
+      }
+
 
       {/* ================= Sheets ================= */}
       {sheet === 'orders' && <OrdersSheet orders={orders} onClose={closeSheet} onHelp={() => setSheet('help')} />}

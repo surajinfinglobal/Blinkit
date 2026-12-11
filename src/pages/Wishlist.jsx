@@ -5,6 +5,7 @@ import FreeDeliveryProgress from "../components/FreeDeliveryProgress";
 import { addToCart } from "../services/cartService";
 import PulseSplash from '../components/PulseSplash.jsx';
 import Wishlist from '../assets/Blinkit_ Wishlist _Empty .png'
+import { SERVER_ERROR_IMAGE_URL } from '../services/assetService.js'
 
 import {
   clearFavoritesAPI,
@@ -396,11 +397,10 @@ const FavouriteScreen = () => {
                       <button
                         key={chip.id}
                         onClick={() => setActiveFilter(chip.id)}
-                        className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[12px] leading-4 tracking-[0.02em] font-semibold shadow-sm transition-all duration-200 active:scale-95 ${
-                          isActive
+                        className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[12px] leading-4 tracking-[0.02em] font-semibold shadow-sm transition-all duration-200 active:scale-95 ${isActive
                             ? "bg-[#F7D61D] text-black scale-105"
                             : "bg-white text-[#404943] hover:bg-gray-50"
-                        }`}
+                          }`}
                       >
                         {chip.label} ({chip.count})
                       </button>
@@ -412,11 +412,11 @@ const FavouriteScreen = () => {
 
             {/* ================= Count + Sort ================= */}
             {products.length > 0 && (
-              <div className="px-4 mt-1.5 mb-1 flex items-center justify-between gap-3 py-1.5">
+              <div className="px-4 mt-1.5  zmb-1 flex items-center justify-between gap-3 py-1.5">
                 <span className="min-w-0 text-[11px] text-[#707972] font-medium">
                   {filteredProducts.length} {filteredProducts.length === 1 ? "item" : "items"}
                 </span>
-                <div ref={sortDropdownRef} className="relative z-40 min-w-0 max-w-[70%]">
+                <div ref={sortDropdownRef} className="relative z-10 min-w-0 max-w-[70%]">
                   <button
                     type="button"
                     aria-label="Sort wishlist"
@@ -425,15 +425,15 @@ const FavouriteScreen = () => {
                     onClick={() => setSortMenuOpen((open) => !open)}
                     className="relative flex h-9 w-full min-w-0 items-center rounded-full border border-[#e5e7eb] bg-white py-0 pl-8 pr-8 text-left text-[11px] font-semibold text-[#27313f] shadow-sm transition hover:border-[#F7D61D] focus:border-[#F7D61D] focus:outline-none focus:ring-2 focus:ring-[#F7D61D]/30"
                   >
-                  <span className="material-symbols-outlined pointer-events-none absolute left-2.5 text-[16px] text-[#707972]">
-                    swap_vert
-                  </span>
+                    <span className="material-symbols-outlined pointer-events-none absolute left-2.5 text-[16px] text-[#707972]">
+                      swap_vert
+                    </span>
                     <span className="min-w-0 flex-1 truncate">
                       {SORT_OPTIONS.find((option) => option.id === sortBy)?.label}
                     </span>
-                  <span className="material-symbols-outlined pointer-events-none absolute right-2 text-[18px] text-[#707972]">
+                    <span className="material-symbols-outlined pointer-events-none absolute right-2 text-[18px] text-[#707972]">
                       {sortMenuOpen ? "expand_less" : "expand_more"}
-                  </span>
+                    </span>
                   </button>
                   {sortMenuOpen && (
                     <div
@@ -451,11 +451,10 @@ const FavouriteScreen = () => {
                             setSortBy(option.id);
                             setSortMenuOpen(false);
                           }}
-                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[12px] transition ${
-                            sortBy === option.id
+                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[12px] transition ${sortBy === option.id
                               ? "bg-[#F7D61D]/25 font-semibold text-[#121c2a]"
                               : "text-[#404943] hover:bg-gray-50"
-                          }`}
+                            }`}
                         >
                           {option.label}
                           {sortBy === option.id && (
@@ -486,39 +485,46 @@ const FavouriteScreen = () => {
             </div>
 
             {loadingFavorites && (
-              <PulseSplash/>
+              <PulseSplash />
             )}
 
             {favoritesError && (
+              // <div className="flex flex-col items-center px-4 py-12 text-center">
+              //   <button
+              //     onClick={() => {
+              //       if (!localStorage.getItem("token")) {
+              //         setFavoritesError("Please log in to load your favourites.");
+              //         return;
+              //       }
+              //       setLoadingFavorites(true);
+              //       setFavoritesError("");
+              //       setFavoritesReload((attempt) => attempt + 1);
+              //     }}
+              //     className="mt-4 rounded-xl bg-[#F7D61D] px-5 py-2 text-[13px] font-semibold text-black"
+              //   >
+              //     Try again
+              //   </button>
+              // </div>
               <div className="flex flex-col items-center px-4 py-12 text-center">
-                <p className="text-[14px] text-red-600" role="alert">{favoritesError}</p>
-                <button
-                  onClick={() => {
-                    if (!localStorage.getItem("token")) {
-                      setFavoritesError("Please log in to load your favourites.");
-                      return;
-                    }
-                    setLoadingFavorites(true);
-                    setFavoritesError("");
-                    setFavoritesReload((attempt) => attempt + 1);
-                  }}
-                  className="mt-4 rounded-xl bg-[#F7D61D] px-5 py-2 text-[13px] font-semibold text-black"
-                >
-                  Try again
-                </button>
+                <img
+                  src={SERVER_ERROR_IMAGE_URL}
+                  alt="Server Error"
+                  className="h-auto w-full max-w-[420px] mix-blend-multiply"
+                />
               </div>
+
             )}
 
             {/* ================= Empty State ================= */}
             {showEmpty && (
-             <div className="fade-up -mt-2 flex flex-col items-center justify-start rounded-2xl bg-[#F5F7FA] px-2 pb-24 pt-0 text-center" onClick={() => navigate('/home')}>
+              <div className="fade-up -mt-2 flex flex-col items-center justify-start rounded-2xl bg-[#F5F7FA] px-2 pb-24 pt-0 text-center" onClick={() => navigate('/home')}>
                 <img
                   src={Wishlist}
                   alt="Your wishlist is empty"
                   className="h-auto w-full max-w-[420px] mix-blend-multiply"
                 />
-                  
-                
+
+
               </div>
             )}
 
@@ -532,11 +538,10 @@ const FavouriteScreen = () => {
                 <button
                   onClick={handleAddAll}
                   disabled={addingAll}
-                  className={`mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-bold tracking-wide active:scale-[0.98] transition-all disabled:opacity-60 ${
-                    addedAll
+                  className={`mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-bold tracking-wide active:scale-[0.98] transition-all disabled:opacity-60 ${addedAll
                       ? "added-pop bg-[#0C831F] text-white hover:bg-[#259535]"
                       : "bg-[#F7D61D] text-black hover:bg-[#E3C21A]"
-                  }`}
+                    }`}
                 >
                   {addingAll ? (
                     <span className="w-4 h-4 rounded-full border-2 border-black/20 border-t-black animate-spin" />
@@ -558,14 +563,12 @@ const FavouriteScreen = () => {
         createPortal(
           <div
             key={toast.key}
-            className={`toast-in fixed top-24 left-1/2 z-[10000] bg-[#27313f] text-[#eaf1ff] pl-4 pr-3 py-2 rounded-full text-[12px] leading-4 tracking-[0.02em] font-semibold shadow-lg flex items-center gap-2 max-w-[92vw] ${
-              toast.action ? "" : "pointer-events-none"
-            }`}
+            className={`toast-in fixed top-24 left-1/2 z-[10000] bg-[#27313f] text-[#eaf1ff] pl-4 pr-3 py-2 rounded-full text-[12px] leading-4 tracking-[0.02em] font-semibold shadow-lg flex items-center gap-2 max-w-[92vw] ${toast.action ? "" : "pointer-events-none"
+              }`}
           >
             <span
-              className={`material-symbols-outlined text-[18px] ${
-                toast.type === "error" ? "text-[#ff8a80]" : "text-[#F7D61D]"
-              }`}
+              className={`material-symbols-outlined text-[18px] ${toast.type === "error" ? "text-[#ff8a80]" : "text-[#F7D61D]"
+                }`}
             >
               {toast.type === "error" ? "error" : "check_circle"}
             </span>
@@ -660,11 +663,10 @@ const ProductCard = ({ product, index, onRemove, onAddToCart }) => {
 
   return (
     <div
-      className={`grid transition-all duration-300 ease-out ${
-        removing
+      className={`grid transition-all duration-300 ease-out ${removing
           ? "grid-rows-[0fr] opacity-0 -translate-x-8"
           : "grid-rows-[1fr] opacity-100 translate-x-0"
-      }`}
+        }`}
     >
       <div className="min-h-0 overflow-hidden">
         <div
@@ -718,11 +720,10 @@ const ProductCard = ({ product, index, onRemove, onAddToCart }) => {
                 <button
                   onClick={handleAdd}
                   disabled={adding}
-                  className={`flex min-w-[66px] items-center justify-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-bold tracking-wide transition-all duration-200 active:scale-95 disabled:opacity-70 ${
-                    added
+                  className={`flex min-w-[66px] items-center justify-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-bold tracking-wide transition-all duration-200 active:scale-95 disabled:opacity-70 ${added
                       ? "added-pop border-[#259535] bg-[#EAF5EC] text-[#0C831F]"
                       : "border-[#F7D61D] bg-[#F7D61D]/15 text-[#121c2a] hover:bg-[#F7D61D]/30"
-                  }`}
+                    }`}
                 >
                   {adding ? (
                     <span className="h-3 w-3 animate-spin rounded-full border-2 border-black/20 border-t-black" />

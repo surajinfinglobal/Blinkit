@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import snow from '../assets/festivals/Blinkit Christmas Snowball Fun.png'
 import SnowAnimate from '../assets/festivals/Festive Snowball.gif';
 import Deer from '../assets/festivals/deer.png';
-import MerryChristmas from '../assets/festivals/merry-christmas.jpg';
+import OnError from '../assets/Blinkit_Product_Loading_Error.png'
+import ServerErrorImage from '../components/ServerErrorImage.jsx'
+import NoProduct from '../assets/Blinkit_No_Results.png'
 import santa from '../assets/festivals/sweatshirt designs.png'
 import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
@@ -169,8 +171,8 @@ const AddButton = ({ onAdd }) => {
       onKeyDown={(event) => event.stopPropagation()}
       aria-label="Add to cart"
       className={`flex-shrink-0 flex items-center justify-center min-w-[34px] h-[18px] px-1.5 rounded border text-[9px] font-bold transition-all duration-200 active:scale-90 ${state === "added"
-          ? "added-pop border-[#259535] bg-[#EAF5EC] text-[#0C831F]"
-          : "border-[#F7D61D] bg-[#F7D61D]/10 text-gray-800 hover:bg-[#F7D61D]/30"
+        ? "added-pop border-[#259535] bg-[#EAF5EC] text-[#0C831F]"
+        : "border-[#F7D61D] bg-[#F7D61D]/10 text-gray-800 hover:bg-[#F7D61D]/30"
         }`}
     >
       {state === "loading" ? (
@@ -634,16 +636,7 @@ const GroceryApp = () => {
   //   ? `${selectedAddress.label ? selectedAddress.label + " · " : ""}${selectedAddress.line || ""}${selectedAddress.pincode ? " - " + selectedAddress.pincode : ""}`
   //   : "";
 
-  useEffect(() => {
-    if (selectedAddress) {
-      console.log("Selected Location Lat/Lng:", {
-        label: selectedAddress.label,
-        lat: selectedAddress.lat,
-        lng: selectedAddress.lng,
-        line: selectedAddress.line,
-      });
-    }
-  }, [selectedAddress]);
+
 
 
 
@@ -917,7 +910,7 @@ const GroceryApp = () => {
     try {
       await addToCart(product);
       await refreshCartSummary();
-      showToast(`${product.name} added to cart` );
+      showToast(`${product.name} added to cart`);
       return true;
     } catch (error) {
       // console.error('Add to cart error:', error);
@@ -1003,18 +996,7 @@ const GroceryApp = () => {
   };
 
 
-  const fetchAddresses = async () => {
-    try {
-      const savedAddresses = await getAddressesAPI();
-      console.log('Saved addresses:', savedAddresses);
-    } catch (error) {
-      console.error('Fetch addresses error:', error);
-    }
-  }
 
-  useEffect(() => {
-    fetchAddresses();
-  }, []);
   const saveNewAddress = async () => {
 
     const errors = {};
@@ -1042,8 +1024,6 @@ const GroceryApp = () => {
       pincode: form.pincode,
     };
 
-    // Console mein pura address print karo
-    // console.log("📤 Sending Address to API:", addressPayload);
 
     try {
       setSaving(true);
@@ -1076,7 +1056,6 @@ const GroceryApp = () => {
 
       showToast("Address saved successfully");
     } catch (error) {
-      // console.error("❌ Save address error:", error);
       setFormError(error.message || "Address save nahi ho paya");
       showToast(error.message || "Address save nahi ho paya", { type: "error" });
     } finally {
@@ -1378,7 +1357,7 @@ material-symbols-outlined text-black text-[26px] leading-none
   border-2 border-white/80 transition-transform duration-200 hover:scale-105 active:scale-90" onClick={handleCalculateDistance}>
                 Calculate
               </button> */}
-              
+
               <button
                 type="button"
                 onClick={() => navigate("/account")}
@@ -1400,7 +1379,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                 className="absolute right-8 -bottom-4 h-[76px] w-auto object-contain pointer-events-none select-none z-20 drop-shadow-md"
               />
             </div>
-            
+
 
             {/* Row 3: Search bar */}
             <div className="header-in mt-3 relative flex items-center transition-transform duration-200 focus-within:scale-[1.015]" style={{ animationDelay: "200ms" }}>
@@ -1453,184 +1432,197 @@ material-symbols-outlined text-black text-[26px] leading-none
               </button>
             </div>
           </header>
-            {/* <img src={Deer} alt="Deer" className="w-50 z-50 object-contain mix-blend-multiply pointer-events-none select-none" /> */}
+          {/* <img src={Deer} alt="Deer" className="w-50 z-50 object-contain mix-blend-multiply pointer-events-none select-none" /> */}
 
-          
+
           {/* ---------- Scrollable Content ---------- */}
-          <main ref={setProductScrollRoot} className="min-h-0 flex-1 overflow-y-auto no-scrollbar px-3 py-3 pb-24">
+          <main
+            ref={setProductScrollRoot}
+            className={`min-h-0 flex-1 overflow-y-auto no-scrollbar ${apiProductsError ? "flex items-center justify-center p-4" : "px-3 py-3 pb-24"}`}
+          >
+            {apiProductsError ? (
+              <div ref={productScrollContentRef} className="flex h-full w-full items-center justify-center">
+                 <ServerErrorImage
+                  alt="Server Error"
+                  className="h-auto w-full max-w-[420px] mix-blend-multiply"
+                />
+              </div>
+            ) : (
             <div ref={productScrollContentRef} className="space-y-4">
-            <div className="relative">
-              
-              <img
-                alt="Fast and fresh grocery delivery"
-                className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
-                src={SnowAnimate}
-              />
-              
-              <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
-                <SnowControls />
-              </div>
-            </div>
-            {/* All Category Icons */}
-            {/* <Snowflake color="red" snowflakeCount={200}/> */}
-            
-            <section className="px-1">
-              {/* gap-y-2  */}
-              <div className="grid grid-cols-3 justify-items-center">
-                {iconSlots.map((item) => (
-                  <div key={item.k} className="icon-jump flex items-center justify-center">
-                    <img src={item.src} alt={item.name} className="h-28 w-28 object-contain" loading="lazy" />
-                  </div>
-                ))}
-              </div>
-            </section>
-            
+              <div className="relative">
 
-            {/* Category Tabs (Top Navigation) */}
-            <nav className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-              {categories.map((cat) => {
-                const isActive = activeCategory === cat;
-                const imgSrc = categoryImages[cat];
+                <img
+                  alt="Fast and fresh grocery delivery"
+                  className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
+                  src={snow}
+                />
 
-                return (
-                  <button
-                    key={cat}
-                    onClick={(e) => {
-                      const btn = e.currentTarget;
-                      setActiveCategory(cat);
-                      setSearchQuery("");
-                      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-                    }}
-                    aria-label={cat}
-                    className={`group flex-shrink-0 flex items-center justify-center rounded-xl transition-all duration-200 active:scale-95 `}
-                  >
-                    {/* ${isActive
+                <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+                  <SnowControls />
+                </div>
+              </div>
+
+              <section className="px-1">
+                {/* gap-y-2  */}
+                <div className="grid grid-cols-3 justify-items-center">
+                  {iconSlots.map((item) => (
+                    <div key={item.k} className="icon-jump flex items-center justify-center">
+                      <img src={item.src} alt={item.name} className="h-28 w-28 object-contain" loading="lazy" />
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+
+              {/* Category Tabs (Top Navigation) */}
+              <nav className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
+                {categories.map((cat) => {
+                  const isActive = activeCategory === cat;
+                  const imgSrc = categoryImages[cat];
+
+                  return (
+                    <button
+                      key={cat}
+                      onClick={(e) => {
+                        const btn = e.currentTarget;
+                        setActiveCategory(cat);
+                        setSearchQuery("");
+                        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                      }}
+                      aria-label={cat}
+                      className={`group flex-shrink-0 flex items-center justify-center rounded-xl transition-all duration-200 active:scale-95 `}
+                    >
+                      {/* ${isActive
                         ? "bg-[#F7D61D] shadow-sm p-1.5"
                         : "bg-white hover:bg-gray-50 p-1.5"
                       } */}
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={cat}
-                        className={`h-28 w-28 object-contain transition-transform duration-300 ${isActive ? "scale-120" : ""}`}
-                      />
-                    ) : (
-                      <span className={`px-3 py-2 text-[13px] font-bold ${isActive ? "text-black" : "text-gray-600"}`}>
-                        {cat}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-            <img
-                alt="Fast and fresh grocery delivery"
-                className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
-                src={snow}
-              />
+                      {imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={cat}
+                          className={`h-28 w-28 object-contain transition-transform duration-300 ${isActive ? "scale-120" : ""}`}
+                        />
+                      ) : (
+                        <span className={`px-3 py-2 text-[13px] font-bold ${isActive ? "text-black" : "text-gray-600"}`}>
+                          {cat}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
               
 
-              
-
-            {/* Products Section */}
-            <section className="pt-1 overflow-x-hidden"> {/* overflow-x-hidden lagana zaroori hai taaki horizontal scrollbar na aaye */}
-  {/* ---------- Auto Carousel (isi category ka data repeat hota hai) ---------- */}
-  {activeCategory !== "All" && !searchQuery && categoryProducts.length > 0 && (
-    <div key={`carousel-${activeCategory}`} className="mb-4 fade-up">
-      <div className="flex items-center justify-between mb-1.5 px-1">
-        <h2 className="flex items-center gap-2 text-[14px] font-extrabold text-gray-900 tracking-tight">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-[#F7D61D] opacity-75 animate-ping"></span>
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7D61D]"></span>
-          </span>
-          Popular in {activeCategory}
-        </h2>
-        <span className="text-[10px] text-gray-400 font-medium">Hold to pause</span>
-      </div>
-      
-      <AutoCarousel
-        items={categoryProducts}
-        onAdd={handleAddToCart}
-        onSelect={setSelectedProduct}
-        cartQuantities={cartQuantities}
-        onUpdateQuantity={handleUpdateCartQuantity}
-        updatingCartItems={updatingCartItems}
-      />
-
-      {/* Deer Slide + Jump Container */}
-      <div className="w-full overflow-hidden pt-5">
-        <div className="inline-block animate-deer-slide">
-          <img
-            alt="Fast and fresh grocery delivery"
-            className="w-54 object-contain mix-blend-multiply pointer-events-none select-none animate-deer-jump"
-            src={Deer}
-          />
-        </div>
-      </div>
-    </div>
-  )}
 
 
-              <div className="flex items-baseline justify-between mb-3 px-1">
-                <h2 className="text-[16px] font-extrabold text-gray-900 tracking-tight">
-                  {activeCategory === "All" ? "All Products" : activeCategory}
-                </h2>
-                <span className="text-[11px] text-gray-500 font-medium">
-                  {currentProducts.length} items
-                </span>
-              </div>
 
-              {currentProducts.length === 0 && apiProductsLoading ? (
-                <div
-                  aria-busy="true"
-                  className="grid gap-2.5 pb-4"
-                  style={{ gridTemplateColumns: "repeat(auto-fill, minmax(95px, 1fr))" }}
-                >
-                  {Array.from({ length: 12 }, (_, index) => (
-                    <ProductSkeleton key={`loading-skeleton-${index}`} />
-                  ))}
-                </div>
-              ) : currentProducts.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center fade-up">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-3 floaty">
-                    <span className="material-symbols-outlined text-[32px] text-gray-400">search_off</span>
+              {/* Products Section */}
+              <section className="pt-1 overflow-x-hidden"> 
+                {activeCategory !== "All" && !searchQuery && categoryProducts.length > 0 && (
+                  <div key={`carousel-${activeCategory}`} className="mb-4 fade-up">
+                    <div className="flex items-center justify-between mb-1.5 px-1">
+                      <h2 className="flex items-center gap-2 text-[14px] font-extrabold text-gray-900 tracking-tight">
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full rounded-full bg-[#F7D61D] opacity-75 animate-ping"></span>
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7D61D]"></span>
+                        </span>
+                        Popular in {activeCategory}
+                      </h2>
+                      <span className="text-[10px] text-gray-400 font-medium">Hold to pause</span>
+                    </div>
+
+                    <AutoCarousel
+                      items={categoryProducts}
+                      onAdd={handleAddToCart}
+                      onSelect={setSelectedProduct}
+                      cartQuantities={cartQuantities}
+                      onUpdateQuantity={handleUpdateCartQuantity}
+                      updatingCartItems={updatingCartItems}
+                    />
+
+                    {/* Deer Slide + Jump Container */}
+                    <div className="w-full overflow-hidden pt-5">
+                      <div className="inline-block animate-deer-slide">
+                        <img
+                          alt="Fast and fresh grocery delivery"
+                          className="w-54 object-contain mix-blend-multiply pointer-events-none select-none animate-deer-jump"
+                          src={Deer}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="text-[16px] font-bold text-gray-800">
-                    {apiProductsLoading
-                      ? "Loading products..."
-                      : apiProductsError
-                        ? "Products could not be loaded"
-                        : "No products found"}
-                  </h3>
-                  <p className="text-[13px] text-gray-500 mt-1 max-w-[200px]">
-                    {apiProductsLoading
-                      ? "Please wait while we fetch products."
-                      : apiProductsError
-                        ? apiProducts.errorMessage
-                        : "Try searching for something else."}
-                  </p>
+                )}
+
+
+                <div className="flex items-baseline justify-between mb-3 px-1">
+                  <h2 className="text-[16px] font-extrabold text-gray-900 tracking-tight">
+                    {activeCategory === "All" ? "All Products" : activeCategory}
+                  </h2>
+                  <span className="text-[11px] text-gray-500 font-medium">
+                    {currentProducts.length} items
+                  </span>
                 </div>
-              ) : (
-                <ProductGrid
-                  key={productSearchKey}
-                  products={currentProducts}
-                  activeCategory={activeCategory}
-                  favorites={favorites}
-                  onToggleFavorite={(product) => toggleFavorite(product.id, product.name)}
-                  onAdd={handleAddToCart}
-                  onSelect={setSelectedProduct}
-                  renderStars={renderStars}
-                  scrollRoot={productScrollRoot}
-                  loading={apiProductsLoading}
-                  cartQuantities={cartQuantities}
-                  onUpdateQuantity={handleUpdateCartQuantity}
-                  updatingCartItems={updatingCartItems}
-                />
-              )}
-            </section>
+
+                {currentProducts.length === 0 && apiProductsLoading ? (
+                  <div
+                    aria-busy="true"
+                    className="grid gap-2.5 pb-4"
+                    style={{ gridTemplateColumns: "repeat(auto-fill, minmax(95px, 1fr))" }}
+                  >
+                    {Array.from({ length: 12 }, (_, index) => (
+                      <ProductSkeleton key={`loading-skeleton-${index}`} />
+                    ))}
+                  </div>
+                ) : currentProducts.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center  text-center fade-up">
+
+                    <h3 className="text-[16px] font-bold text-gray-800">
+                      {apiProductsLoading
+                        ? "Loading products..."
+                        : apiProductsError
+                          ? (<img
+                            src={OnError}
+                            alt="Product not loaded"
+                            className="w-full max-w-md h-100 object-contain"
+                          />)
+                          : (<img
+                            src={categoryProducts.length === 0 ? OnError : NoProduct}
+                            alt={categoryProducts.length === 0 ? "Products unavailable" : "No products found"}
+                            className="w-full max-w-md h-100 object-contain"
+                          />)}
+                    </h3>
+                    <p className="text-[13px] text-gray-500 mt-1 max-w-[200px]">
+                      {apiProductsLoading
+                        ? "Please wait while we fetch products."
+                        : apiProductsError
+                          ? apiProducts.errorMessage
+                          : "Try searching for something else."}
+                    </p>
+                  </div>
+                ) : (
+                  <ProductGrid
+                    key={productSearchKey}
+                    products={currentProducts}
+                    activeCategory={activeCategory}
+                    favorites={favorites}
+                    onToggleFavorite={(product) => toggleFavorite(product.id, product.name)}
+                    onAdd={handleAddToCart}
+                    onSelect={setSelectedProduct}
+                    renderStars={renderStars}
+                    scrollRoot={productScrollRoot}
+                    loading={apiProductsLoading}
+                    cartQuantities={cartQuantities}
+                    onUpdateQuantity={handleUpdateCartQuantity}
+                    updatingCartItems={updatingCartItems}
+                  />
+                )}
+              </section>
             </div>
+            )}
           </main>
 
+          {!apiProductsError && (
+            <>
           {cartSummary.count > 0 && (
             <div
               className="fixed inset-x-0 z-[90] px-2"
@@ -1644,6 +1636,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                 aria-label={`View cart with ${cartSummary.count} items`}
                 className=" mx-auto flex h-[58px] w-full mb-8 max-w-[300px] items-center rounded-2xl bg-[#0C831F] px-3 text-left text-white shadow-[0_6px_18px_rgba(12,131,31,0.28)] transition-[width,transform] duration-300 active:scale-[0.98]"
               >
+
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
                   <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
                 </span>
@@ -1723,7 +1716,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                         {selectedProduct.description}
                       </p>
                     )}
-                    
+
                     <div className="mt-5">
                       {cartQuantities[String(selectedProduct.id)] > 0 ? (
                         <QuantityControl
@@ -1925,8 +1918,8 @@ material-symbols-outlined text-black text-[26px] leading-none
                           type="button"
                           onClick={() => setNewLabel(l)}
                           className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold border transition disabled:opacity-60 ${newLabel === l
-                              ? "bg-[#F7D61D] border-[#F7D61D] text-black"
-                              : "bg-white border-gray-200 text-gray-500"
+                            ? "bg-[#F7D61D] border-[#F7D61D] text-black"
+                            : "bg-white border-gray-200 text-gray-500"
                             }`}
                         >
                           <span className="material-symbols-outlined text-[16px]">{LABEL_ICONS[l]}</span>
@@ -2036,6 +2029,8 @@ material-symbols-outlined text-black text-[26px] leading-none
               </div>
             </div>,
             document.body
+          )}
+            </>
           )}
         </div>
       </div>

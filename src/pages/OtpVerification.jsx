@@ -136,7 +136,6 @@ const OTPVerification = () => {
   const handleVerify = async () => {
     if (loading) return; // Double click roko
     const fullOtp = otp.join(""); 
-    console.log("Verifying OTP:", fullOtp);
 
     if (!phone) {
       setError("Phone number not found. Please go back and try again.");

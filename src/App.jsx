@@ -8,6 +8,7 @@ import LandingDelivery from './pages/LandingDelivery.jsx'
 import LandingPayment from './pages/LandingPayment.jsx'
 import Login from './pages/Login.jsx'
 import Welcome from './pages/Welcome.jsx'
+import ServerErrorImage from './components/ServerErrorImage.jsx'
 import Registraion from './pages/Registraion.jsx'
 import PhoneVerify from './pages/PhoneVerify.jsx'
 import OtpVerification from './pages/OtpVerification.jsx'
@@ -101,6 +102,7 @@ function AppLayout() {
         <Route element={<ProtectedRoute />}>
           <Route path="/home" element={<Home />} />
           <Route path="PulseSplash" element={<PulseSplash/>}/>
+          <Route path="/ServerError" element={<ServerErrorImage />} />
           <Route path="/location" element={<LocationChip />}/>
           <Route path="/cart" element={<Cart />} />
           <Route path="/MyOrders" element={<MyOrders />} />
