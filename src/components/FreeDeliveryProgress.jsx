@@ -4,11 +4,12 @@ export default function FreeDeliveryProgress({
   total = 0,
   itemsCount = 0,
   showItemsCount = true,
+  freeDeliveryAt = DEFAULT_FREE_DELIVERY_AT,
   className = "",
 }) {
-  const progress = Math.min(100, Math.round((total / DEFAULT_FREE_DELIVERY_AT) * 100));
-  const unlocked = total >= DEFAULT_FREE_DELIVERY_AT;
-  const remaining = Math.max(0, DEFAULT_FREE_DELIVERY_AT - total);
+  const progress = Math.min(100, Math.round((total / freeDeliveryAt) * 100));
+  const unlocked = total >= freeDeliveryAt;
+  const remaining = Math.max(0, freeDeliveryAt - total);
 
   return (
     <div

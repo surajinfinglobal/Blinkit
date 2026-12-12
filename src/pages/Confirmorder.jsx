@@ -67,7 +67,7 @@ export default function OrderSummaryReceipt() {
         );
         if (active && currentOrder?.orderStatus) setLiveOrderStatus(currentOrder.orderStatus);
       } catch (error) {
-        console.error('Order progress refresh failed:', error);
+        // console.error('Order progress refresh failed:', error);
       }
     };
 
@@ -390,7 +390,7 @@ const handleDownloadInvoice = () => {
               )}
             </button>
             
-            <button 
+            {/* <button 
               onClick={handleDownloadInvoice}
               className="w-full h-12 bg-white text-[#F7D61D] rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-sm border border-gray-200"
               type="button"
@@ -406,7 +406,7 @@ const handleDownloadInvoice = () => {
                   <span className="text-[14px] font-semibold text-black">Download Invoice</span>
                 </>
               )}
-            </button>
+            </button> */}
           </div>
 
           {/* Delight micro-banner */}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import KpiStrip from "../components/KpiStrip";
 import OrdersSection from "./OrdersSection";
 import CustomersSection from "./CustomersSection";
@@ -12,9 +12,21 @@ export default function Overview({ data, telemetry, externalQuery, onAddRider, o
   const totalOrders = data?.orders?.length || 0;
   const riders = data?.riders?.length || 0;
   const [tab, setTab] = useState("orders");
-  const [hub, setHub] = useState(HUBS[0]);
-  // console.log(data);
-  
+  const [time,setime] = useState(new Date());
+
+  useEffect(()=>{
+    const timer = setInterval(()=>{
+      setime(new Date());
+    },1000);
+    return()=>clearInterval(timer);
+  },[]);
+
+   const formattedTime = time.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
 
 
   const tabs = [
@@ -31,14 +43,17 @@ export default function Overview({ data, telemetry, externalQuery, onAddRider, o
       {/* Top command bar */}
       <div className="mb-space-lg flex flex-col justify-between gap-space-md xl:flex-row xl:items-center">
         <div>
-          <div className="mb-1 flex flex-wrap items-center gap-space-sm">
-            <span className="h-1 w-1 rounded-full bg-outline" />
-            <span className="badge-live-pulse inline-flex items-center gap-1 rounded-full bg-tertiary-container/30 px-2 py-0.5 font-label-sm text-label-sm font-bold text-tertiary">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-tertiary" /> Current Time:
-            </span>
-            <span className="hidden font-label-sm text-label-sm text-on-surface-variant opacity-80 sm:inline">• live {syncTime}</span>
-          </div>
-        </div>
+  <div className="mb-1 flex flex-wrap items-center gap-space-sm">
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-outline/20 bg-surface-container-low px-2 py-1.5 font-mono text-label-sm font-semibold tabular-nums text-on-surface shadow-xs">
+      <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-ping" />
+      <span className="text-[12px] font-bold uppercase tracking-wider text-red-500">
+        LIVE
+      </span>
+      <span className="text-outline/100">|</span>
+      <span className="text-[12px] font-bold uppercase tracking-wider text-grey-500">{formattedTime}</span>
+    </span>
+  </div>
+</div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={onAddRider} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary-container px-space-md py-2.5 font-label-md text-label-md font-bold text-on-primary-container shadow-[0_4px_16px_-4px_rgba(248,203,70,0.5)] transition-all hover:bg-[#ebbd35] active:scale-[0.97]">

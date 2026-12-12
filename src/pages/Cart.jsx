@@ -6,9 +6,7 @@ import PulseSplash from '../components/PulseSplash.jsx';
 import EmptyCart from '../assets/Blinkit _Empty _Cart.png'
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
 
-import FreeDeliveryProgress, {
-  DEFAULT_FREE_DELIVERY_AT,
-} from '../components/FreeDeliveryProgress.jsx';
+import FreeDeliveryProgress from '../components/FreeDeliveryProgress.jsx';
 import {
   getSelectedAddress,
   setSelectedAddress,
@@ -19,14 +17,12 @@ import {
   updateCartQuantity,
   removeFromCart,
 } from "../services/cartService";
+import { getOrderPricingConfig } from "../services/orderplaceService.js";
 
 /* ================= CONFIG ================= */
 
-const HOME_ROUTE = "/home";                    // empty cart se "Start shopping" yahan jayega
 const CHECKOUT_ROUTE = "/CheckoutPayment";
 
-const HANDLING_FEE = 15;
-const DELIVERY_FEE = 30;
 const MAX_QTY = 10;
 
 // Coupons – baad mein backend se la sakte ho
@@ -159,6 +155,7 @@ const CartScreen = () => {
   const [loading, setLoading] = useState(true);
   const [cartError, setCartError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [pricingConfig, setPricingConfig] = useState(null);
 
   // ---- Coupon ----
   const [appliedCode, setAppliedCode] = useState(() => {
@@ -296,7 +293,10 @@ const CartScreen = () => {
       try {
         setLoading(true);
         setCartError("");
-        const data = await getCart();
+        const [data, config] = await Promise.all([
+          getCart(),
+          getOrderPricingConfig(),
+        ]);
         const cartItems = (data?.items || []).map((item) => ({
           id: item.productId,
           name: item.name,
@@ -305,9 +305,12 @@ const CartScreen = () => {
           qty: Number(item.qty) || 1,
           image: item.image,
         }));
-        if (!cancelled) setItems(cartItems);
+        if (!cancelled) {
+          setItems(cartItems);
+          setPricingConfig(config);
+        }
       } catch (error) {
-        console.error("Cart load error:", error);
+        // console.error("Cart load error:", error);
         if (!cancelled)
           setCartError("Something Went Wrong");
       } finally {
@@ -330,12 +333,19 @@ const CartScreen = () => {
   const activeCoupon = useMemo(() => evaluateCoupon(appliedCode, subtotal), [appliedCode, subtotal]);
   const couponOk = !!activeCoupon?.ok;
 
-  const baseDelivery = subtotal >= DEFAULT_FREE_DELIVERY_AT ? 0 : DELIVERY_FEE;
+  const handlingFee = pricingConfig?.handlingFee ?? 0;
+  const deliveryCharge = pricingConfig?.deliveryFee ?? 0;
+  const freeDeliveryAt = pricingConfig?.freeDeliveryAt ?? 0;
+  const baseDelivery =
+    subtotal >= freeDeliveryAt ? 0 : deliveryCharge;
   const deliveryFee = couponOk && activeCoupon.freeDelivery ? 0 : baseDelivery;
   const couponDiscount = couponOk ? activeCoupon.discount : 0;
-  const deliveryWaived = DELIVERY_FEE - deliveryFee;
+  const deliveryWaived = deliveryCharge - deliveryFee;
   const savedAmount = couponDiscount + deliveryWaived;
-  const total = subtotal > 0 ? Math.max(0, subtotal + HANDLING_FEE + deliveryFee - couponDiscount) : 0;
+  const total =
+    subtotal > 0
+      ? Math.max(0, subtotal + handlingFee + deliveryFee - couponDiscount)
+      : 0;
 
   const animatedTotal = useCountUp(total);
   const isEmpty = items.length === 0;
@@ -349,7 +359,7 @@ const CartScreen = () => {
       await Promise.all([removeFromCart(id), sleep(280)]); // animation poori ho
       setItems((prev) => prev.filter((item) => item.id !== id));
     } catch (error) {
-      showToast(error.message || "Product remove nahi hua.", "error");
+      showToast(error.message || "Could not remove the product. Please try again.", "error");
     } finally {
       setRemovingIds((prev) => prev.filter((itemId) => itemId !== id));
     }
@@ -362,7 +372,7 @@ const CartScreen = () => {
     const nextQty = item.qty + delta;
     if (nextQty < 1) return removeItem(id);
     if (nextQty > MAX_QTY) {
-      showToast(`Ek item ki max limit ${MAX_QTY} hai`, "error");
+      showToast(`An item can have a maximum quantity of ${MAX_QTY}.`, "error");
       return;
     }
 
@@ -371,7 +381,7 @@ const CartScreen = () => {
       await updateCartQuantity(id, nextQty);
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: nextQty } : i)));
     } catch (error) {
-      showToast(error.message || "Quantity update nahi hui.", "error");
+      showToast(error.message || "Could not update the quantity. Please try again.", "error");
     } finally {
       setBusyIds((prev) => prev.filter((x) => x !== id));
     }
@@ -381,7 +391,7 @@ const CartScreen = () => {
   const applyCoupon = (rawCode) => {
     const code = (rawCode ?? couponInput).trim().toUpperCase();
     if (!code) {
-      setCouponError("Coupon code daalo");
+      setCouponError("Enter a coupon code.");
       triggerShake();
       return;
     }
@@ -418,7 +428,7 @@ const CartScreen = () => {
     if (payState !== "idle" || isEmpty || anyBusy) return;
     if (!selectedAddress) {
       setShowSheet(true);
-      showToast("Pehle delivery address select karo", "error");
+      showToast("Please select a delivery address first.", "error");
       return;
     }
     setPayState("loading");
@@ -428,7 +438,7 @@ const CartScreen = () => {
         state: {
           items,
           subtotal,
-          handlingFee: HANDLING_FEE,
+          handlingFee,
           deliveryFee,
           discount: couponDiscount,
           savedAmount,
@@ -641,6 +651,7 @@ const CartScreen = () => {
                   <FreeDeliveryProgress
                     total={subtotal}
                     itemsCount={itemCount}
+                    freeDeliveryAt={freeDeliveryAt}
                   />
                 </div>
               )}
@@ -840,7 +851,7 @@ const CartScreen = () => {
                         </span>
                         <div className="flex items-center gap-1.5">
                           {deliveryFee === 0 && (
-                            <span className="line-through text-[#707972] text-[10px] leading-[14px]">₹ {DELIVERY_FEE}</span>
+                            <span className="line-through text-[#707972] text-[10px] leading-[14px]">₹ {deliveryCharge}</span>
                           )}
                           <span key={deliveryFee} className={`price-pop font-semibold ${deliveryFee === 0 ? "text-[#0C831F]" : "text-[#121c2a]"}`}>
                             {deliveryFee === 0 ? "FREE" : `₹ ${deliveryFee}`}
@@ -853,7 +864,7 @@ const CartScreen = () => {
                           <span className="material-symbols-outlined text-[16px] text-[#B8860B]">inventory_2</span>
                           Handling Fee
                         </span>
-                        <span className="font-semibold text-[#121c2a]">₹ {HANDLING_FEE}</span>
+                        <span className="font-semibold text-[#121c2a]">₹ {handlingFee}</span>
                       </div>
 
                       {couponDiscount > 0 && (
@@ -1002,7 +1013,7 @@ const CartScreen = () => {
 
               {addresses.length === 0 ? (
                 <p className="text-[12px] text-gray-500 py-4">
-                  Koi saved address nahi hai. Home page se naya address add karo.
+                  No saved addresses. Add a new address from the Home page.
                 </p>
               ) : (
                 <div className="divide-y divide-gray-100">
@@ -1036,7 +1047,7 @@ const CartScreen = () => {
                 </div>
               )}
               <p className="text-[10px] text-gray-400 mt-3">
-                Naya address ya current location add karne ke liye Home page use karo.
+                To add a new address or use your current location, go to the Home page.
               </p>
             </div>
           </div>,

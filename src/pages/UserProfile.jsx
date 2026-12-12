@@ -23,14 +23,18 @@ const STATUS_STYLES = {
 };
 
 const FAQS = [
-  { q: 'Mera order kitne time mein aayega?', a: 'Zyadatar orders 6 se 20 minute ke andar deliver ho jaate hain. Exact time home screen pe dikhta hai.' },
-  { q: 'Order cancel kaise karun?', a: 'My Orders mein jaake order kholo. Delivery partner ke pickup se pehle tak cancel kar sakte ho.' },
-  { q: 'Payment fail ho gayi, paise kat gaye?', a: 'Agar paise kat gaye hain to 5-7 working days mein automatic refund ho jaata hai. Na aaye to humse sampark karo.' },
-  { q: 'Delivery address kaise badlun?', a: 'Home screen ke top par location pe tap karo, wahan se address add ya select kar sakte ho.' },
+  { q: 'When will my order arrive?', a: 'Most orders are delivered within 6–20 minutes. The estimated time appears on the home screen.' },
+  { q: 'How do I cancel an order?', a: 'Open the order in My Orders. You can cancel it before the delivery partner picks it up.' },
+  { q: 'My payment failed, but was I charged?', a: 'If you were charged, the amount will be refunded automatically within 5–7 business days. Contact us if it does not arrive.' },
+  { q: 'How do I change my delivery address?', a: 'Tap the location at the top of the home screen to add or select an address.' },
 ];
 
 const DEFAULT_SETTINGS = { push: true, orderUpdates: true, offers: false, darkMode: false, language: 'English' };
-const LANGUAGES = ['English', 'हिन्दी', 'Hinglish'];
+const LANGUAGES = [
+  { value: 'English', label: 'English' },
+  { value: 'हिन्दी', label: 'Hindi' },
+  { value: 'Hinglish', label: 'Hinglish' },
+];
 
 /* ================= STORAGE HELPERS ================= */
 
@@ -412,21 +416,21 @@ function SettingsSheet({ settings, onChange, onClose }) {
 
       <p className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Language</p>
       <div className="flex gap-2">
-        {LANGUAGES.map((l) => (
+        {LANGUAGES.map(({ value, label }) => (
           <button
-            key={l}
+            key={value}
             type="button"
-            onClick={() => onChange({ ...settings, language: l })}
-            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${settings.language === l
+            onClick={() => onChange({ ...settings, language: value })}
+            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${settings.language === value
                 ? 'border-[#F7D61D] bg-[#F7D61D] text-black'
                 : 'border-gray-200 bg-white text-gray-500'
               }`}
           >
-            {l}
+            {label}
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[11px] text-gray-400">Settings apne aap save ho jaati hain.</p>
+      <p className="mt-4 text-[11px] text-gray-400">Your settings are saved automatically.</p>
     </Sheet>
   );
 }
@@ -455,14 +459,14 @@ function RateSheet({ onClose, onToast }) {
             <path className="check-draw" d="M25 41 L36 52 L56 30" fill="none" stroke="#259535" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <h4 className="mt-4 text-[16px] font-bold text-gray-900">Thank you!</h4>
-          <p className="mt-1 text-[12px] text-gray-500">Aapka feedback hamare liye bahut kaam ka hai.</p>
+          <p className="mt-1 text-[12px] text-gray-500">Your feedback helps us improve.</p>
           <button type="button" onClick={onClose} className="mt-5 rounded-xl bg-[#F7D61D] px-8 py-3 text-[12px] font-bold tracking-wider text-black">
             DONE
           </button>
         </div>
       ) : (
         <>
-          <p className="text-center text-[13px] text-gray-500">Humari service kaisi lagi?</p>
+          <p className="text-center text-[13px] text-gray-500">How was your experience?</p>
           <div className="mt-4 flex justify-center gap-2" onMouseLeave={() => setHover(0)}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
@@ -490,7 +494,7 @@ function RateSheet({ onClose, onToast }) {
             rows={3}
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Kuch aur batana chahte ho? (optional)"
+            placeholder="Anything else you'd like to share? (optional)"
             className={`${inputCls} mt-3 resize-none`}
             aria-label="Feedback"
           />
@@ -510,11 +514,11 @@ function RateSheet({ onClose, onToast }) {
 
 function ReferSheet({ user, onClose, onToast }) {
   const code = makeReferralCode(user);
-  const message = `Mere saath is grocery app pe order karo! Mera referral code ${code} use karo aur pao special discount.`;
+  const message = `Order with me on this grocery app! Use my referral code ${code} to get a special discount.`;
 
   const handleCopy = async () => {
     const ok = await copyText(code);
-    onToast(ok ? 'Referral code copied!' : 'Copy nahi ho paya, manually copy karo');
+    onToast(ok ? 'Referral code copied!' : 'Could not copy the code. Please copy it manually.');
   };
 
   const handleShare = async () => {
@@ -532,7 +536,7 @@ function ReferSheet({ user, onClose, onToast }) {
   return (
     <Sheet title="Refer a Friend" onClose={onClose}>
       <div className="rounded-2xl bg-gradient-to-br from-[#FFF4CC] to-[#FDE9A0] p-5 text-center">
-        <p className="text-[12px] text-black/60">Aapka referral code</p>
+        <p className="text-[12px] text-black/60">Your referral code</p>
         <p className="mt-1 text-[28px] font-black tracking-[0.2em] text-black">{code}</p>
         <button
           type="button"
@@ -543,7 +547,7 @@ function ReferSheet({ user, onClose, onToast }) {
         </button>
       </div>
       <p className="mt-4 text-[12px] leading-relaxed text-gray-500">
-        Dost ke pehle order par dono ko reward milega. Code share karo aur bas.
+        You and your friend will both get a reward after their first order. Share your code to get started.
       </p>
       <div className="mt-4 flex gap-3">
         <button
@@ -628,9 +632,9 @@ function EditSheet({ user, onSave, onClose }) {
 
   const save = () => {
     const errs = {};
-    if (form.name.trim().length < 2) errs.name = 'Naam kam se kam 2 letters ka hona chahiye';
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errs.email = 'Valid email daalo';
-    if (form.phone && !/^\d{10}$/.test(form.phone)) errs.phone = '10-digit phone number daalo';
+    if (form.name.trim().length < 2) errs.name = 'Name must be at least 2 characters.';
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errs.email = 'Enter a valid email address.';
+    if (form.phone && !/^\d{10}$/.test(form.phone)) errs.phone = 'Enter a valid 10-digit phone number.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
     onSave({ name: form.name.trim(), email: form.email.trim(), phone: form.phone });
@@ -708,7 +712,7 @@ export default function UserProfile() {
           );
         } else {
           console.error('UserProfile fetch error:', profileResult.reason);
-          errors.push(profileResult.reason.message || 'Profile details load nahi ho paye');
+          errors.push(profileResult.reason.message || 'Could not load profile details.');
         }
 
         if (ordersResult.status === 'fulfilled') {
@@ -716,13 +720,13 @@ export default function UserProfile() {
           setOrdersCount(ordersResult.value.length);
         } else {
           console.error('User orders fetch error:', ordersResult.reason);
-          errors.push(ordersResult.reason.message || 'Orders load nahi ho paye');
+          errors.push(ordersResult.reason.message || 'Could not load orders.');
         }
         if (addressesResult.status === 'fulfilled') {
           setSavedAddresses(addressesResult.value);
         } else {
           console.error('Saved addresses fetch error:', addressesResult.reason);
-          errors.push(addressesResult.reason.message || 'Saved addresses load nahi ho paye');
+          errors.push(addressesResult.reason.message || 'Could not load saved addresses.');
         }
         setStatsError(errors.join('. '));
       })

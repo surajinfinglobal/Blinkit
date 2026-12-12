@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import snow from '../assets/festivals/Blinkit Christmas Snowball Fun.png'
-import SnowAnimate from '../assets/festivals/Festive Snowball.gif';
 import Deer from '../assets/festivals/deer.png';
 import OnError from '../assets/Blinkit_Product_Loading_Error.png'
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
@@ -10,49 +9,10 @@ import santa from '../assets/festivals/sweatshirt designs.png'
 import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
 import { categories } from '../services/homeData.js';
-import VegetablesIcon from '../assets/icons2/Vegetables.png';
-import FruitsIcon from '../assets/icons2/Fruits.png';
-import DryFruitsIcon from '../assets/icons2/Dry_Fruits.png';
-import ElectronicsIcon from '../assets/icons2/Electronics.png';
+
 import Lenis from 'lenis';
 
-// import Snowflake from 'react-snowfall'
-
 import SnowControls from '../components/SnowControls.jsx';
-import BabyCareIcon from '../assets/icons/Baby_Care.png';
-import BeautyWellnessIcon from '../assets/icons/Beauty_Wellness.png';
-import DairyBakeryIcon from '../assets/icons/Dairy_Bakery.png';
-import DryFruitsIconAll from '../assets/icons/Dry_Fruits.png';
-import ElectronicsIconAll from '../assets/icons/Electronics.png';
-import FruitsIconAll from '../assets/icons/Fruits.png';
-import HomeKitchenIcon from '../assets/icons/Home_Kitchen.png';
-import HouseholdIcon from '../assets/icons/Household.png';
-import PersonalCareIcon from '../assets/icons/Personal_Care.png';
-import PetCareIcon from '../assets/icons/Pet_Care.png';
-import SnacksDrinksIcon from '../assets/icons/Snacks_Drinks.png';
-import VegetablesIconAll from '../assets/icons/Vegetables.png';
-
-const categoryImages = {
-  Vegetables: VegetablesIcon,
-  Fruits: FruitsIcon,
-  'Dry Fruits': DryFruitsIcon,
-  Electronics: ElectronicsIcon,
-};
-
-const allCategoryIcons = [
-  { name: 'Baby Care', src: BabyCareIcon },
-  { name: 'Beauty & Wellness', src: BeautyWellnessIcon },
-  { name: 'Dairy & Bakery', src: DairyBakeryIcon },
-  { name: 'Dry Fruits', src: DryFruitsIconAll },
-  { name: 'Electronics', src: ElectronicsIconAll },
-  { name: 'Fruits', src: FruitsIconAll },
-  { name: 'Home & Kitchen', src: HomeKitchenIcon },
-  { name: 'Household', src: HouseholdIcon },
-  { name: 'Personal Care', src: PersonalCareIcon },
-  { name: 'Pet Care', src: PetCareIcon },
-  { name: 'Snacks & Drinks', src: SnacksDrinksIcon },
-  { name: 'Vegetables', src: VegetablesIconAll },
-];
 import { searchProducts } from '../services/productApi.js';
 import {
   addToCart,
@@ -61,11 +21,11 @@ import {
   updateCartQuantity,
 } from "../services/cartService";
 import PulseSplash from '../components/PulseSplash.jsx';
+import {allCategoryIcons,categoryImages} from"../services/homeData";
 import { getDistanceAPI } from "../services/distanceService.js";
-import { addAddressAPI, getAddressesAPI } from '../services/addressService.js';
+import { addAddressAPI } from '../services/addressService.js';
 import { setSelectedAddress, subscribeToSelectedAddress } from "../services/selectedAddress.js";
 import { addFavoriteAPI, getFavoritesAPI, removeFavoriteAPI } from '../services/favoriteService.js';
-// import CurrentLocation from '../components/CurrentLocation';getAddressesAPI 
 
 /* ================= HELPERS ================= */
 
@@ -546,7 +506,7 @@ const GroceryApp = () => {
         );
       })
       .catch((error) => {
-        console.error("Favourites load error:", error);
+        // console.error("Favourites load error:", error);
       });
 
     return () => {
@@ -568,8 +528,6 @@ const GroceryApp = () => {
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
 
-  const [distance, setDistance] = useState(null);
-  const [travelTime, setTravelTime] = useState(null);
 
   const selectedAddress = addresses.find((a) => a.id === selectedId) || addresses[0] || null;
   const productSearchText = searchQuery.trim();
@@ -611,7 +569,7 @@ const GroceryApp = () => {
           });
         }
       } catch (error) {
-        console.error("Could not load products from QuickCommerce:", error);
+        // console.error("Could not load products from QuickCommerce:", error);
         if (active) {
           setApiProducts({
             key: productSearchKey,
@@ -631,14 +589,6 @@ const GroceryApp = () => {
     };
   }, [activeCategory, productSearchKey, productSearchText]);
 
-  // const selectedLocation = selectedAddress;
-  // const wholeLocationContent = selectedAddress
-  //   ? `${selectedAddress.label ? selectedAddress.label + " · " : ""}${selectedAddress.line || ""}${selectedAddress.pincode ? " - " + selectedAddress.pincode : ""}`
-  //   : "";
-
-
-
-
 
   const [form, setForm] = useState(EMPTY_ADDRESS_FORM);
   const updateField = (field, value) => {
@@ -656,10 +606,6 @@ const GroceryApp = () => {
     });
   };
 
-  useEffect(() => {
-    // console.log("Saved addresses:", addresses);
-    // console.log("Selected address:", selectedAddress);
-  }, [addresses, selectedAddress]);
 
   // ---- Delivery ETA (random, location change hone par dobara random) ----
   const [eta, setEta] = useState(randomEta);
@@ -721,9 +667,9 @@ const GroceryApp = () => {
 
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
     if (isCurrentlyFav) {
-      showToast(`${productName} removed from favourites`, { type: "error" });
+      showToast(`removed from favourites`, { type: "error" });
     } else {
-      showToast(`${productName} added to favourites ❤️`);
+      showToast(`added to favourites ❤️`);
     }
     try {
       if (isCurrentlyFav) {
@@ -732,10 +678,9 @@ const GroceryApp = () => {
         await addFavoriteAPI(id);
       }
     } catch (error) {
-      console.error('Favourite API error:', error);
-      // Rollback — API fail hui to UI wapas revert karo
+      // console.error('Favourite API error:', error);
       setFavorites((prev) => ({ ...prev, [id]: isCurrentlyFav }));
-      showToast(error.message || 'Favourite update nahi hua', { type: 'error' });
+      showToast(error.message || 'Could not update your favourites.', { type: 'error' });
     }
   };
 
@@ -765,7 +710,7 @@ const GroceryApp = () => {
         ),
       });
     } catch (error) {
-      console.error("Cart summary load error:", error);
+      // console.error("Cart summary load error:", error);
     }
   };
 
@@ -789,7 +734,7 @@ const GroceryApp = () => {
       }
       await refreshCartSummary();
     } catch (error) {
-      console.error("Cart quantity update error:", error);
+      // console.error("Cart quantity update error:", error);
       showToast(error.message || "Cart quantity could not be updated.", { type: "error" });
       await refreshCartSummary();
     } finally {
@@ -867,7 +812,7 @@ const GroceryApp = () => {
 
   const toggleVoiceSearch = () => {
     if (!SpeechRecognition) {
-      showToast("Is browser mein voice search support nahi hai", { type: "error" });
+      showToast("Voice search is not supported in this browser.", { type: "error" });
       return;
     }
     if (listening) {
@@ -890,9 +835,9 @@ const GroceryApp = () => {
     rec.onerror = (e) => {
       setListening(false);
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        showToast("Mic permission allow karo", { type: "error" });
+        showToast("Allow microphone access to use voice search.", { type: "error" });
       } else if (e.error === "no-speech") {
-        showToast("Kuch sunai nahi diya, dobara bolo", { type: "error" });
+        showToast("No speech detected. Please try again.", { type: "error" });
       }
     };
     rec.onend = () => setListening(false);
@@ -910,11 +855,11 @@ const GroceryApp = () => {
     try {
       await addToCart(product);
       await refreshCartSummary();
-      showToast(`${product.name} added to cart`);
+      showToast(`added to cart`);
       return true;
     } catch (error) {
       // console.error('Add to cart error:', error);
-      showToast('Product add nahi ho paya.', { type: "error" });
+      showToast('Could not add the product to your cart. Please try again.', { type: "error" });
       return false;
     }
   };
@@ -944,7 +889,7 @@ const GroceryApp = () => {
   };
   const useCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setLocError("Aapka browser location support nahi karta. Address manually add karo.");
+      setLocError("Your browser does not support location services. Enter your address manually.");
       return;
     }
     setLocating(true);
@@ -987,8 +932,8 @@ const GroceryApp = () => {
         setLocating(false);
         setLocError(
           err.code === 1
-            ? "Location permission deny hai. Browser settings mein allow karo ya address manually add karo."
-            : "Location nahi mil paayi. Dobara try karo ya manually add karo."
+            ? "Location permission denied. Allow it in your browser settings or enter your address manually."
+            : "Could not determine your location. Please try again or enter your address manually."
         );
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -1000,14 +945,14 @@ const GroceryApp = () => {
   const saveNewAddress = async () => {
 
     const errors = {};
-    if (!form.house.trim()) errors.house = "House / Flat number required hai";
-    if (!form.area.trim()) errors.area = "Area / Street required hai";
-    if (!form.city.trim()) errors.city = "City required hai";
-    if (!/^\d{6}$/.test(form.pincode)) errors.pincode = "6-digit valid pincode daalo";
+    if (!form.house.trim()) errors.house = "House / flat number is required.";
+    if (!form.area.trim()) errors.area = "Area / street is required.";
+    if (!form.city.trim()) errors.city = "City is required.";
+    if (!/^\d{6}$/.test(form.pincode)) errors.pincode = "Enter a valid 6-digit PIN code.";
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setFormError("Kuch fields galat hain, check karein.");
+      setFormError("Some fields are invalid. Please check them.");
       return;
     }
 
@@ -1056,8 +1001,8 @@ const GroceryApp = () => {
 
       showToast("Address saved successfully");
     } catch (error) {
-      setFormError(error.message || "Address save nahi ho paya");
-      showToast(error.message || "Address save nahi ho paya", { type: "error" });
+      setFormError(error.message || "Could not save the address. Please try again.");
+      showToast(error.message || "Could not save the address. Please try again.", { type: "error" });
     } finally {
       setSaving(false);
     }
@@ -1073,12 +1018,12 @@ const GroceryApp = () => {
         endLng: 72.5841,
       });
 
-      console.log("Road distance:", result.distanceKm, "km");
-      console.log("Travel time:", result.durationMinutes, "minutes");
+      // console.log("Road distance:", result.distanceKm, "km");
+      // console.log("Travel time:", result.durationMinutes, "minutes");
 
       return result; // Important: result return karo
     } catch (error) {
-      console.error("Distance error:", error.message);
+      // console.error("Distance error:", error.message);
       return null;
     }
   };
@@ -1830,7 +1775,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                           {locating ? "Locating you..." : "Use my current location"}
                         </span>
                         <span className="block text-[10px] text-gray-500">
-                          GPS se automatically address uthayenge
+                          Use GPS to find your address automatically.
                         </span>
                       </span>
                     </button>
@@ -1856,7 +1801,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                     </p>
                     {addresses.length === 0 && (
                       <p className="text-[12px] text-gray-400 py-3">
-                        Koi saved address nahi hai. Naya add karo.
+                        No saved addresses. Add a new one.
                       </p>
                     )}
                     <div className="divide-y divide-gray-100">

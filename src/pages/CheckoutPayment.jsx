@@ -69,11 +69,6 @@ export default function CheckoutPayment({ onBack, onPayNow }) {
   const location = useLocation();
   const {
   items = [],
-  subtotal = 0,
-  handlingFee = 0,
-  deliveryFee = 0,
-  discount = 0,
-  savedAmount = 0,
   total = 0,
   coupon = "",
   couponApplied = false,
@@ -85,18 +80,6 @@ export default function CheckoutPayment({ onBack, onPayNow }) {
 
   useEffect(() => subscribeToSelectedAddress(setAddress), []);
 
-console.log("Cart data received in CheckoutPayment:", {
-  items,
-  subtotal,
-  handlingFee,
-  deliveryFee,
-  discount,
-  savedAmount,
-  total,
-  coupon,
-  couponApplied,
-  address,
-});
 
   /* ---- payment state ---- */
   const [method, setMethod] = useState('card');
@@ -248,16 +231,8 @@ console.log("Cart data received in CheckoutPayment:", {
     }
        setStatusMsg("Saving your order...");
        const result = await placeOrderAPI({
-      items,
       address: deliveryAddress,
       paymentMethod: method === "cod" ? "COD" : "Online",
-      billDetails: {
-        itemTotal: subtotal,
-        handlingFee,
-        deliveryFee,
-        discount,
-        savedAmount,
-      },
       coupon: {
         code: coupon,
         applied: couponApplied,
@@ -269,6 +244,7 @@ console.log("Cart data received in CheckoutPayment:", {
 
     const completedPaymentInfo = {
       ...info,
+      amount: result.order.billDetails.grandTotal,
       orderId: result.order.orderId,
     };
     setPaymentInfo(completedPaymentInfo);
@@ -279,7 +255,7 @@ console.log("Cart data received in CheckoutPayment:", {
     // Navigate only after MongoDB confirms the order was saved.
     later(() => finish(completedPaymentInfo), 1500);
   } catch (err) {
-    console.error("Place order error:", err);
+    // console.error("Place order error:", err);
     setStatus("failed");
     setStatusMsg(
       err.message || "Order place nahi ho saka. Please try again."

@@ -1,5 +1,20 @@
 
 import { API_BASE_URL } from './apiConfig.js';
+import { httpGet } from './http.js';
+
+export const getOrderPricingConfig = async () => {
+  const data = await httpGet('/orders/pricing-config');
+  const pricing = data?.pricing;
+  if (
+    !pricing ||
+    ![pricing.handlingFee, pricing.deliveryFee, pricing.freeDeliveryAt].every(
+      (value) => Number.isFinite(value) && value >= 0
+    )
+  ) {
+    throw new Error('Pricing configuration is invalid');
+  }
+  return pricing;
+};
 
 export const placeOrderAPI = async (payload) => {
   const token = localStorage.getItem("token");

@@ -7,6 +7,7 @@ import OrderProgress from '../components/OrderProgress.jsx';
 import {getMyOrdersAPI,cancelOrderAPI} from "../services/orderplaceService.js"
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
 import NoOrder from '../assets/Blinkit _No_ Orders.png'
+import Basket from '../assets/basket.png'
 import { addToCart, updateCartQuantity } from '../services/cartService';
 import socket, { connectSocket } from '../socket.js';
 
@@ -46,8 +47,17 @@ const HELP_ISSUES = [
 const MIN = 60 * 1000;
 
 const inr = (n) => Number(n || 0).toLocaleString('en-IN');
-const subtotalOf = (o) => o.items.reduce((s, i) => s + i.price * i.qty, 0);
-const totalOf = (o) => Math.max(0, subtotalOf(o) + (o.handlingFee || 0) + (o.deliveryFee || 0) - (o.discount || 0));
+const subtotalOf = (o) =>
+  Number.isFinite(o.subtotal)
+    ? o.subtotal
+    : o.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+const totalOf = (o) =>
+  Math.max(
+    0,
+    Number.isFinite(o.total)
+      ? o.total
+      : subtotalOf(o) + (o.handlingFee || 0) + (o.deliveryFee || 0) - (o.discount || 0),
+  );
 const itemCountOf = (o) => o.items.reduce((s, i) => s + i.qty, 0);
 
 const fmtDate = (ts) => {
@@ -183,7 +193,7 @@ const Sheet = ({ title, onClose, children }) => {
 };
 
 /* Repeat Order button: idle -> loading -> done */
-const RepeatButton = ({ onRepeat }) => {
+const RepeatButton = ({ onRepeat, className = '' }) => {
   const [state, setState] = useState('idle');
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -205,7 +215,7 @@ const RepeatButton = ({ onRepeat }) => {
       type="button"
       onClick={handle}
       disabled={state === 'loading'}
-      className={`flex h-8 items-center gap-1.5 rounded-full px-2 text-[10px] font-bold shadow-sm transition-all active:scale-95 disabled:opacity-80 ${
+      className={`flex h-10 w-full items-center justify-center gap-1 rounded-full px-2 text-[10px] font-bold shadow-sm transition-all active:scale-95 disabled:opacity-80 sm:text-[11px] ${className} ${
         state === 'done' ? 'added-pop bg-[#EAF5EC] text-[#0C831F]' : 'bg-[#F7D61D] text-[#1a1c1b]'
       }`}
     >
@@ -222,82 +232,222 @@ const RepeatButton = ({ onRepeat }) => {
 /* ================= ORDER CARDS ================= */
 
 const OngoingCard = ({ order, now, index, onTrack, onRider, onCancel }) => {
-  const { stage, fill } = getProgress(order);
+  const { stage } = getProgress(order);
+  const [itemsOpen, setItemsOpen] = useState(false);
   const remaining = Math.max(0, order.deliverAt - now);
   const mins = Math.ceil(remaining / MIN);
+  const steps = [
+    { label: 'Placed', icon: 'shopping_bag' },
+    { label: 'Packed', icon: 'storefront' },
+    { label: 'On the way', icon: 'two_wheeler' },
+    { label: 'Delivered', icon: 'check' },
+  ];
+  const paymentLabel =
+    order.payment === 'Online' && order.paymentStatus === 'paid'
+      ? 'Paid Online'
+      : order.payment;
+  const deliveryMessage =
+    stage === 2
+      ? 'Your order is on the way!'
+      : stage === 1
+        ? 'We are preparing your order.'
+        : stage === 3
+          ? 'Your rider is at your door!'
+          : 'Your order has been received.';
 
   return (
     <article
-      className="fade-up relative flex w-full min-w-0 flex-col gap-3.5 overflow-hidden rounded-2xl border border-[#e9eee9] bg-white p-3.5 shadow-[0_3px_12px_rgba(20,50,24,0.06)] sm:p-4"
+      className="fade-up relative flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-[26px] border border-[#e9edf4] bg-white p-3.5 shadow-[0_8px_28px_rgba(24,39,75,0.08)] sm:gap-4 sm:p-4"
       style={{ animationDelay: `${index * 70}ms` }}
     >
-      <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#F7D61D]/20 blur-2xl pointer-events-none" />
-
-      <div className="relative flex min-w-0 items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 text-[12px] font-bold">#{order.id}</span>
-            <span className="h-1 w-1 rounded-full bg-[#7f7662]" />
-            <span className="truncate text-[11px] text-[#5f5e61]">{fmtDate(order.placedAt)}</span>
+      <header className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f5f9] text-[#121c2a]">
+            <span className="material-symbols-outlined text-[22px] leading-none">receipt_long</span>
           </div>
-          <h2 className="mt-1 text-[18px] font-bold leading-[23px] tracking-[-0.015em] sm:text-[20px]">
-            {stage === 3 ? 'Rider is at your door' : `Arriving in ${mins} min${mins === 1 ? '' : 's'}`}
-          </h2>
-          <span className="mt-0.5 flex items-center gap-1 text-[12px] text-[#5f5e61]">
-            <span className="material-symbols-outlined text-[14px]">timer</span>
-            <span className="font-mono font-semibold tabular-nums text-[#1a1c1b]">{fmtCountdown(remaining)}</span> left
-          </span>
-        </div>
-        <div className="flex max-w-[44%] shrink-0 items-center gap-1.5 rounded-full bg-[#fff5cf] px-2 py-1 text-[#584700]">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0C831F] opacity-50" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0C831F]" />
-          </span>
-          <span className="truncate text-[10px] font-bold tracking-wide">{STAGE_BADGES[stage]}</span>
-        </div>
-      </div>
-
-      <OrderProgress status={order.rawStatus} />
-
-      <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-[#edf1ed] bg-[#f8faf8] p-2.5">
-        {order.items.map((it) => (
-          <div key={it.id} className="flex min-w-0 items-center justify-between gap-2 py-1">
-            <div className="flex min-w-0 items-center gap-2">
-              <OrderThumb src={it.image} name={it.name} size={40} />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-[12px] font-semibold sm:text-[13px]">
-                  {it.name} ({it.unit})
-                </span>
-                <span className="text-[11px] text-[#5f5e61]">Qty: {it.qty}</span>
-              </div>
+          <div className="min-w-0">
+            <h2 className="truncate text-[14px] font-extrabold leading-5 text-[#121c2a] sm:text-[16px]">
+              Order #{order.id}
+            </h2>
+            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] text-[#5f6680] sm:text-[12px]">
+              <span className="material-symbols-outlined text-[14px] leading-none">calendar_month</span>
+              <span className="truncate">{fmtDate(order.placedAt)}</span>
+              <span className="mx-0.5 text-[#a2a8b5]">|</span>
+              <span className="material-symbols-outlined text-[14px] leading-none">credit_card</span>
+              <span className="truncate">{paymentLabel}</span>
             </div>
-            <span className="shrink-0 whitespace-nowrap text-[13px] font-bold sm:text-[15px]">₹{inr(it.price * it.qty)}</span>
           </div>
-        ))}
-        <div className="mt-1 flex items-center justify-between border-t border-[#e8e8e6] px-1 pt-2 text-[12px]">
-          <span className="text-[#5f5e61]">
-            {itemCountOf(order)} items • {order.payment}
-          </span>
-          <span className="text-[16px] font-bold">₹{inr(totalOf(order))}</span>
         </div>
-      </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#e6f8df] px-3 py-2 text-[#087c27]">
+          <span className="material-symbols-outlined text-[17px] leading-none">check_circle</span>
+          <span className="text-[11px] font-extrabold sm:text-[13px]">
+            {stage === 0 ? 'Placed' : stage === 1 ? 'Packed' : stage === 2 ? 'On the way' : 'Delivered'}
+          </span>
+        </div>
+      </header>
 
-      <div className="grid grid-cols-2 gap-2 pt-0.5">
+      <section className="relative flex min-h-[112px] items-center overflow-hidden rounded-[22px] bg-gradient-to-r from-[#e7f7e5] to-[#f2fae9] px-3  sm:min-h-[132px] sm:px-5">
+        <div className="pointer-events-none absolute -right-2 bottom-0 h-20 w-20 rounded-full bg-[#d7efca]/60 blur-xl" />
+        <img
+          src={Basket}
+          alt=""
+          aria-hidden="true"
+          className="relative z-10 h-[88px] w-[100px] shrink-0 object-contain sm:h-[108px] sm:w-[128px]"
+        />
+        <div className="relative z-10 min-w-0 pl-1 sm:pl-3">
+          <h3 className="text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-[#101b31] sm:text-[30px]">
+            {stage === 3 ? 'Rider is at your door' : `Arriving in ${mins} min${mins === 1 ? '' : 's'}`}
+          </h3>
+          <p className="mt-1 text-[12px] font-medium text-[#515c73] sm:text-[16px]">
+            {deliveryMessage}
+          </p>
+        </div>
+      </section>
+
+      <section aria-label="Order progress" className="px-1 pb-1 pt-0.5">
+        <div className="relative grid grid-cols-4">
+          <div className="absolute left-[12.5%] right-[12.5%] top-[15px] h-1 rounded-full bg-[#e1e4eb]">
+            <div
+              className="h-full rounded-full bg-[#078b32] transition-[width] duration-700"
+              style={{ width: `${(Math.min(stage, 3) / 3) * 100}%` }}
+            />
+          </div>
+          {steps.map((step, stepIndex) => {
+            const complete = stepIndex < stage;
+            const current = stepIndex === stage;
+            return (
+              <div key={step.label} className="z-10 flex min-w-0 flex-col items-center text-center">
+                <span
+                  className={`relative flex h-[30px] w-[30px] items-center justify-center rounded-full ${
+                    complete || current ? 'bg-[#078b32] text-white' : 'bg-[#e6e8ed] text-[#81899a]'
+                  } ${current && stepIndex === 2 ? 'h-12 w-12 -mt-2.5' : ''}`}
+                >
+                  {current && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 animate-ping rounded-full bg-[#078b32]/40 motion-reduce:animate-none"
+                    />
+                  )}
+                  <span className="material-symbols-outlined relative z-10 text-[17px] leading-none">
+                    {complete ? 'check' : step.icon}
+                  </span>
+                </span>
+                <span className={`mt-1.5 w-full truncate text-[10px] sm:text-[12px] ${
+                  current ? 'font-bold text-[#078b32]' : complete ? 'font-semibold text-[#121c2a]' : 'text-[#5f6680]'
+                }`}>
+                  {step.label}
+                </span>
+                {stepIndex === 0 && (
+                  <span className="text-[9px] text-[#5f6680] sm:text-[10px]">
+                    {new Date(order.placedAt).toLocaleTimeString('en-IN', {
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      hour12: true,
+                    })}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-label="Order items" className="min-w-0 rounded-[22px] border border-[#e9edf4] bg-white p-3.5 sm:p-4">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-[16px] font-extrabold text-[#101b31] sm:text-[18px]">
+            <span className="material-symbols-outlined text-[23px] leading-none text-[#f4b400]">shopping_bag</span>
+            Order Items
+          </h3>
+          <span className="shrink-0 rounded-full bg-[#e6f8ea] px-3 py-1.5 text-[11px] font-bold text-[#087c27] sm:text-[13px]">
+            {itemCountOf(order)} {itemCountOf(order) === 1 ? 'Item' : 'Items'}
+          </span>
+        </div>
+        {order.items.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setItemsOpen((isOpen) => !isOpen)}
+            aria-expanded={itemsOpen}
+            className="mb-1 flex w-full items-center justify-between rounded-xl bg-[#f8fafb] px-3 py-2 text-left text-[11px] font-semibold text-[#087c27] transition active:scale-[0.99]"
+          >
+            <span>{itemsOpen ? 'Show fewer products' : `View all ${order.items.length} products`}</span>
+            <span className={`material-symbols-outlined text-[18px] leading-none transition-transform ${itemsOpen ? 'rotate-180' : ''}`}>
+              expand_more
+            </span>
+          </button>
+        )}
+        <div className="divide-y divide-[#edf0f5]">
+          {(itemsOpen || order.items.length === 1 ? order.items : order.items.slice(0, 1)).map((it) => (
+            <div key={it.id} className="flex min-w-0 items-center gap-3 py-3 sm:gap-4">
+              <div className="relative shrink-0">
+                <OrderThumb src={it.image} name={it.name} size={54} />
+                <span className="absolute -bottom-1 -left-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#138b36] px-1 text-[9px] font-extrabold text-white shadow-sm">
+                  {it.qty}×
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[12px] font-bold leading-4 text-[#101b31] sm:text-[14px]">
+                  {it.name}
+                </p>
+                <p className="mt-1 truncate text-[11px] text-[#5f6680]">
+                  {it.unit} <span className="px-1 text-[#a2a8b5]">·</span> Qty: {it.qty}
+                </p>
+              </div>
+              <span className="shrink-0 whitespace-nowrap text-right text-[13px] font-extrabold tabular-nums text-[#101b31] sm:text-[16px]">
+                ₹{inr(it.price * it.qty)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section
+        aria-label="Order summary"
+        className="grid grid-cols-1 gap-2 rounded-[22px] bg-[#edf8ed] p-2.5 min-[400px]:grid-cols-2 sm:gap-3 sm:p-4"
+      >
+        <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white/70 px-3 py-3 sm:gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#138b36] sm:h-10 sm:w-10">
+            <span aria-hidden="true" className="material-symbols-outlined block leading-none text-white">
+              format_list_bulleted
+            </span>
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] text-[#4c5a68] sm:text-[13px]">Total Items</p>
+            <p className="text-[15px] font-extrabold text-[#101b31] sm:text-[18px]">
+              {itemCountOf(order)} {itemCountOf(order) === 1 ? 'Item' : 'Items'}
+            </p>
+          </div>
+        </div>
+        <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white/70 px-3 py-3 sm:gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#138b36] sm:h-10 sm:w-10">
+            <span aria-hidden="true" className="material-symbols-outlined block leading-none text-white">
+              currency_rupee
+            </span>
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] text-[#4c5a68] sm:text-[13px]">Total Amount</p>
+            <p className="whitespace-nowrap text-[17px] font-extrabold leading-6 tabular-nums text-[#101b31] sm:text-[23px]">
+              ₹{inr(totalOf(order))}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={onRider}
-          className="flex h-10 min-w-0 items-center justify-center gap-1 rounded-full bg-[#f1f3f1] px-2 text-[13px] font-bold transition-all active:scale-95 sm:h-11 sm:gap-1.5 sm:text-[15px]"
+          className="flex h-11 min-w-0 items-center justify-center gap-1 rounded-full border border-[#d9dce6] bg-[#f8f8fb] px-2 text-[11px] font-bold text-[#101b31] transition-all active:scale-95 sm:h-12 sm:gap-1.5 sm:text-[14px]"
         >
-          <span className="material-symbols-outlined shrink-0 text-[17px]">call</span>
+          <span className="material-symbols-outlined shrink-0 text-[18px] leading-none">call</span>
           <span className="truncate">Contact Rider</span>
         </button>
         <button
           type="button"
           onClick={onTrack}
-          className="flex h-10 min-w-0 items-center justify-center gap-1 rounded-full bg-[#F7D61D] px-2 text-[13px] font-bold shadow-sm transition-all active:scale-95 sm:h-11 sm:gap-1.5 sm:text-[15px]"
+          className="flex h-11 min-w-0 items-center justify-center gap-1 rounded-full bg-[#ffd51e] px-2 text-[11px] font-bold text-black shadow-sm transition-all active:scale-95 sm:h-12 sm:gap-1.5 sm:text-[14px]"
         >
-          <span className="material-symbols-outlined shrink-0 text-[17px]">navigation</span>
-          <span className="truncate">Track</span>
+          <span className="material-symbols-outlined shrink-0 text-[18px] leading-none">near_me</span>
+          <span className="truncate">Track Live</span>
         </button>
       </div>
 
@@ -305,9 +455,10 @@ const OngoingCard = ({ order, now, index, onTrack, onRider, onCancel }) => {
         <button
           type="button"
           onClick={onCancel}
-          className="self-center text-[12px] font-semibold text-[#ba1a1a] underline-offset-2 hover:underline"
+          className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#ffebeb] text-[12px] font-bold text-[#e21d1d] transition-all active:scale-[0.99]"
         >
-          Cancel order
+          <span className="material-symbols-outlined text-[18px] leading-none">cancel</span>
+          Cancel Order
         </button>
       )}
     </article>
@@ -325,103 +476,185 @@ const PastCard = ({ order, index, open, onToggle, onInvoice, onRate, onHelp, onR
 
   return (
     <article
-      className="fade-up flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-[#e9eee9] bg-white p-3.5 shadow-[0_3px_12px_rgba(20,50,24,0.06)] sm:p-4"
+      className="fade-up flex w-full min-w-0 flex-col gap-3 rounded-[26px] border border-[#e9edf4] bg-white p-3.5 shadow-[0_8px_28px_rgba(24,39,75,0.08)] sm:gap-4 sm:p-4"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
-      <div className="flex min-w-0 items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 text-[12px] font-bold">#{order.id}</span>
-            <span className="h-1 w-1 rounded-full bg-[#7f7662]" />
-            <span className="truncate text-[11px] text-[#5f5e61]">{fmtDate(order.placedAt)}</span>
+      <header className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f5f9] text-[#121c2a]">
+            <span className="material-symbols-outlined leading-none">receipt_long</span>
           </div>
-          <span className="mt-1 text-[11px] text-[#5f5e61] sm:text-[12px]">
-            {cancelled ? `Refund of ₹${inr(totalOf(order))} processed` : `Delivered in ${order.deliveredInMins} mins`}
-          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-[14px] font-extrabold leading-5 text-[#121c2a] sm:text-[16px]">
+              Order #{order.id}
+            </h2>
+            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] text-[#5f6680] sm:text-[12px]">
+              <span className="material-symbols-outlined text-[14px] leading-none">calendar_month</span>
+              <span className="truncate">{fmtDate(order.placedAt)}</span>
+              <span className="mx-0.5 text-[#a2a8b5]">|</span>
+              <span className="material-symbols-outlined text-[14px] leading-none">credit_card</span>
+              <span className="truncate">{order.payment}</span>
+            </div>
+          </div>
         </div>
         <div
-          className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 ${
-            cancelled ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#eaf5ec] text-[#0C831F]'
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-2 ${
+            cancelled ? 'bg-[#ffebeb] text-[#c62828]' : 'bg-[#e6f8df] text-[#087c27]'
           }`}
         >
-          <span className="material-symbols-outlined text-[14px]">{cancelled ? 'close' : 'check'}</span>
-          <span className="text-[10px] font-bold">{cancelled ? 'Cancelled' : 'Delivered'}</span>
+          <span className="material-symbols-outlined text-[16px] leading-none">
+            {cancelled ? 'cancel' : 'check_circle'}
+          </span>
+          <span className="text-[10px] font-extrabold sm:text-[12px]">{cancelled ? 'Cancelled' : 'Delivered'}</span>
         </div>
-      </div>
+      </header>
 
-      {/* Summary (tap karke expand) */}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#edf1ed] bg-[#f8faf8] p-2 text-left transition active:scale-[0.99]"
-      >
-        <OrderThumb src={first.image} name={first.name} size={56} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate text-[13px] font-semibold">{summary}</p>
-          <span className="text-[12px] text-[#5f5e61]">{itemCountOf(order)} items in total</span>
-        </div>
-        <div className="flex shrink-0 flex-col items-end">
-          <span className="text-[15px] font-bold sm:text-[17px]">₹{inr(totalOf(order))}</span>
-          <span
-            className={`material-symbols-outlined text-[18px] text-[#5f5e61] transition-transform duration-300 ${
-              open ? 'rotate-180' : ''
-            }`}
-          >
-            expand_more
+      <p className="text-[11px] font-medium text-[#5f6680] sm:text-[12px]">
+        {cancelled ? `Refund of ₹${inr(totalOf(order))} processed` : `Delivered in ${order.deliveredInMins} mins`}
+      </p>
+
+      <section className="min-w-0 rounded-[22px] border border-[#e9edf4] bg-white p-3.5 sm:p-4">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-[16px] font-extrabold text-[#101b31] sm:text-[18px]">
+            <span className="material-symbols-outlined text-[23px] leading-none text-[#f4b400]">shopping_bag</span>
+            Order Items
+          </h3>
+          <span className="shrink-0 rounded-full bg-[#e6f8ea] px-3 py-1.5 text-[11px] font-bold text-[#087c27] sm:text-[13px]">
+            {itemCountOf(order)} {itemCountOf(order) === 1 ? 'Item' : 'Items'}
           </span>
         </div>
-      </button>
+      {order.items.length > 1 ? (
+        <>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-[#f8fafb] p-2.5 text-left transition active:scale-[0.99]"
+          >
+            <OrderThumb src={first.image} name={first.name} size={48} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12px] font-bold text-[#101b31] sm:text-[14px]">{summary}</p>
+              <p className="mt-1 text-[11px] text-[#5f6680]">
+                {first.unit} · Qty: {first.qty} <span className="px-1">·</span>
+                {open ? 'Hide details' : `View all ${order.items.length} products`}
+              </p>
+            </div>
+            <span
+              className={`material-symbols-outlined shrink-0 text-[20px] leading-none text-[#5f6680] transition-transform duration-300 ${
+                open ? 'rotate-180' : ''
+              }`}
+            >
+              expand_more
+            </span>
+          </button>
 
-      {/* Expanded items */}
-      <div className={`grid transition-all duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="min-h-0 overflow-hidden">
-          <div className="flex flex-col gap-2 rounded-xl bg-[#f8faf8] p-2.5 pb-3">
-            {order.items.map((it) => (
-              <div key={it.id} className="flex min-w-0 items-center gap-2.5">
-                <OrderThumb src={it.image} name={it.name} size={36} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-semibold">{it.name}</p>
-                  <p className="text-[11px] text-[#5f5e61]">
-                    {it.unit} × {it.qty}
-                  </p>
-                </div>
-                <span className="shrink-0 whitespace-nowrap text-[12px] font-bold">₹{inr(it.price * it.qty)}</span>
+          <div className={`grid transition-all duration-300 ease-out ${open ? 'mt-2 grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+            <div className="min-h-0 overflow-hidden">
+              <div className="divide-y divide-[#edf0f5]">
+                {order.items.map((it) => (
+                  <div key={it.id} className="flex min-w-0 items-center gap-3 py-2.5 sm:gap-4">
+                    <OrderThumb src={it.image} name={it.name} size={44} />
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-[12px] font-bold leading-4 text-[#101b31] sm:text-[14px]">{it.name}</p>
+                      <p className="mt-1 text-[11px] text-[#5f6680]">{it.unit} · Qty: {it.qty}</p>
+                    </div>
+                    <span className="shrink-0 whitespace-nowrap text-right text-[13px] font-extrabold tabular-nums text-[#101b31] sm:text-[15px]">
+                      ₹{inr(it.price * it.qty)}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-            <p className="mt-1 text-[11px] text-[#5f5e61]">Paid via {order.payment}</p>
+              <p className="pt-2 text-[11px] text-[#5f6680]">Paid via {order.payment}</p>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-[#f8fafb] p-2.5">
+          <OrderThumb src={first.image} name={first.name} size={48} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] font-bold text-[#101b31] sm:text-[14px]">{first.name}</p>
+            <p className="mt-1 text-[11px] text-[#5f6680]">{first.unit} · Qty: {first.qty}</p>
+          </div>
+          <span className="shrink-0 whitespace-nowrap text-right text-[13px] font-extrabold tabular-nums text-[#101b31] sm:text-[15px]">
+            ₹{inr(first.price * first.qty)}
+          </span>
+        </div>
+      )}
+      </section>
+
+      <section
+        aria-label="Order summary"
+        className="grid grid-cols-1 gap-2 rounded-[22px] bg-[#edf8ed] p-2.5 min-[400px]:grid-cols-2 sm:gap-3 sm:p-4"
+      >
+        <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white/70 px-3 py-3 sm:gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#138b36] sm:h-10 sm:w-10">
+            <span aria-hidden="true" className="material-symbols-outlined block leading-none text-white">format_list_bulleted</span>
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] text-[#4c5a68] sm:text-[13px]">Total Items</p>
+            <p className="text-[15px] font-extrabold text-[#101b31] sm:text-[18px]">
+              {itemCountOf(order)} {itemCountOf(order) === 1 ? 'Item' : 'Items'}
+            </p>
           </div>
         </div>
-      </div>
+        <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white/70 px-3 py-3 sm:gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#138b36] sm:h-10 sm:w-10">
+            <span aria-hidden="true" className="material-symbols-outlined block leading-none text-white">
+              currency_rupee
+            </span>
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] text-[#4c5a68] sm:text-[13px]">Total Amount</p>
+            <p className="whitespace-nowrap text-[17px] font-extrabold leading-6 tabular-nums text-[#101b31] sm:text-[23px]">
+              ₹{inr(totalOf(order))}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {order.helpRequest && (
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#755b00]">
-          <span className="material-symbols-outlined text-[15px]">support_agent</span>
+          <span className="material-symbols-outlined leading-none">support_agent</span>
           Help requested: {HELP_ISSUES.find((h) => h.id === order.helpRequest.issue)?.label}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button type="button" onClick={onInvoice} className="flex items-center gap-1 text-[13px] font-semibold active:opacity-60">
-            <span className="material-symbols-outlined text-[16px]">receipt</span> {cancelled ? 'Receipt' : 'Invoice'}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <button
+          type="button"
+          onClick={onInvoice}
+          className="flex h-10 items-center justify-center gap-1 rounded-full border border-[#d9dce6] bg-[#f8f8fb] px-2 text-[10px] font-bold text-[#101b31] transition active:scale-95 sm:text-[11px]"
+        >
+          <span className="material-symbols-outlined leading-none">receipt</span>
+          {cancelled ? 'Receipt' : 'Invoice'}
+        </button>
+        {!cancelled && (
+          <button
+            type="button"
+            onClick={onRate}
+            className="flex h-10 items-center justify-center gap-1 rounded-full border border-[#d9dce6] bg-[#f8f8fb] px-2 text-[10px] font-bold text-[#101b31] transition active:scale-95 sm:text-[11px]"
+          >
+            <span
+              className="material-symbols-outlined leading-none text-[#c79a00]"
+              style={order.rating ? { fontVariationSettings: "'FILL' 1" } : undefined}
+            >
+              star
+            </span>
+            {order.rating ? `Rated ${order.rating.stars}` : 'Rate'}
           </button>
-          {!cancelled && (
-            <button type="button" onClick={onRate} className="flex items-center gap-1 text-[13px] font-semibold active:opacity-60">
-              <span
-                className="material-symbols-outlined text-[16px] text-[#c79a00]"
-                style={order.rating ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                star
-              </span>
-              {order.rating ? `Rated ${order.rating.stars}` : 'Rate'}
-            </button>
-          )}
-          <button type="button" onClick={onHelp} className="flex items-center gap-1 text-[13px] font-semibold active:opacity-60">
-            <span className="material-symbols-outlined text-[16px]">help_outline</span> Help
-          </button>
-        </div>
-        <RepeatButton onRepeat={onRepeat} />
+        )}
+        <button
+          type="button"
+          onClick={onHelp}
+          className="flex h-10 items-center justify-center gap-1 rounded-full border border-[#d9dce6] bg-[#f8f8fb] px-2 text-[10px] font-bold text-[#101b31] transition active:scale-95 sm:text-[11px]"
+        >
+          <span className="material-symbols-outlined leading-none">help_outline</span>
+          Help
+        </button>
+        <RepeatButton
+          onRepeat={onRepeat}
+          className={cancelled ? 'col-span-2 sm:col-span-1' : ''}
+        />
       </div>
     </article>
   );
@@ -461,7 +694,7 @@ const RiderSheet = ({ order, onClose }) => (
         <span className="material-symbols-outlined">chat</span>WhatsApp
       </a>
     </div>
-    <p className="mt-3 text-[11px] text-[#5f5e61]">Rider ko sirf delivery ke liye contact karo.</p>
+    <p className="mt-3 text-[11px] text-[#5f5e61]">Please contact the rider only about your delivery.</p>
   </Sheet>
 );
 
@@ -659,7 +892,7 @@ const RateSheet = ({ order, onSave, onClose }) => {
         </div>
       ) : (
         <>
-          <p className="text-center text-[13px] text-[#5f5e61]">Order #{order.id} kaisa raha?</p>
+          <p className="text-center text-[13px] text-[#5f5e61]">How was order #{order.id}?</p>
           <div className="mt-3 flex justify-center gap-2" onMouseLeave={() => setHover(0)}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" aria-label={`${n} star`} onMouseEnter={() => setHover(n)} onClick={() => setStars(n)} className="p-1 active:scale-90 transition-transform">
@@ -744,31 +977,49 @@ const HelpSheet = ({ order, onSubmit, onClose }) => {
 
 const ConfirmCancel = ({ order, onConfirm, onClose ,loading}) =>
   createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm fade-in" onClick={onClose}>
-      <div className="zoom-in flex w-full max-w-[320px] flex-col items-center rounded-2xl bg-white p-5 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm fade-in"
+      onClick={loading ? undefined : onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-order-title"
+        aria-describedby="cancel-order-description"
+        className="zoom-in flex w-full max-w-[320px] flex-col items-center rounded-2xl bg-white p-5 text-center shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
-          <span className="material-symbols-outlined text-[28px]">cancel</span>
+          <span className="material-symbols-outlined text-[28px]">delete_outline</span>
         </div>
-        <h3 className="text-[18px] font-bold">Cancel order?</h3>
-        <p className="mb-5 mt-1 text-[13px] text-[#5f5e61]">
-          #{order.id} cancel hoga aur ₹{inr(totalOf(order))} ka refund process hoga.
+        <h3 id="cancel-order-title" className="text-[18px] font-bold text-gray-900">Cancel Order?</h3>
+        <p id="cancel-order-description" className="mb-5 mt-1 text-[13px] text-gray-500">
+          Order #{order.id} will be cancelled, and a refund of ₹{inr(totalOf(order))} will be processed.
         </p>
         <div className="flex w-full gap-3">
-          <button onClick={onClose} className="flex-1 rounded-xl bg-[#eeeeec] py-2.5 text-[14px] font-semibold active:scale-95 transition-transform">Keep order</button>
           <button
-    onClick={onConfirm}
-    disabled={loading}
-    className="flex-1 rounded-xl bg-red-500 py-2.5 text-[14px] font-semibold text-white active:scale-95 transition-transform disabled:opacity-60"
-  >
-    {loading ? (
-      <span className="flex items-center justify-center gap-2">
-        <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-        Cancelling...
-      </span>
-    ) : (
-      'Yes, cancel'
-    )}
-  </button>
+            type="button"
+            onClick={onClose}
+            disabled={loading}
+            className="flex-1 rounded-xl bg-gray-100 py-2.5 text-[14px] font-semibold text-gray-700 transition-transform active:scale-95 disabled:opacity-60"
+          >
+            Keep order
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={loading}
+            className="flex-1 rounded-xl bg-red-500 py-2.5 text-[14px] font-semibold text-white transition-transform active:scale-95 disabled:opacity-60"
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                Cancelling...
+              </span>
+            ) : (
+              "Yes, cancel"
+            )}
+          </button>
         </div>
       </div>
     </div>,
@@ -881,8 +1132,8 @@ export default function MyOrders() {
               .join(' · '),
             handlingFee: bill.handlingFee || 0,
             deliveryFee: bill.deliveryFee || 0,
-            subtotal: bill.itemTotal || 0,
-            total: bill.grandTotal || 0,
+            subtotal: bill.itemTotal,
+            total: bill.grandTotal,
             deliveredInMins:
               status === 'delivered'
                 ? Math.max(1, Math.round((Date.now() - placedAt) / MIN))
@@ -904,7 +1155,7 @@ export default function MyOrders() {
       })
       .catch((error) => {
         console.error('Failed to load your orders', error);
-        if (active) setOrdersError(error.message || 'Orders load nahi ho sake');
+        if (active) setOrdersError(error.message || 'Could not load orders. Please try again.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -1030,8 +1281,8 @@ export default function MyOrders() {
       });
       return true;
     } catch (error) {
-      console.error('Repeat order error:', error);
-      showToast(error.message || 'Items add nahi ho paye', { type: 'error' });
+      // console.error('Repeat order error:', error);
+      showToast(error.message || 'Could not add items to your cart. Please try again.', { type: 'error' });
       return false;
     }
   };
@@ -1049,8 +1300,8 @@ export default function MyOrders() {
     });
     setSheet(null);
     const refundMsg = response.refund 
-      ? `Refund of ₹${inr(response.refund.amount)} process ho raha hai`
-      : 'Order cancel ho gaya';
+      ? `Refund of ₹${inr(response.refund.amount)} is being processed.`
+      : 'Order cancelled successfully.';
      showToast(refundMsg, {
       action: { 
         label: 'View details', 
@@ -1058,8 +1309,8 @@ export default function MyOrders() {
       },
     });
  } catch (error) {
-    console.error('Cancel error:', error);
-    showToast(error.message || 'Order cancel nahi ho paya', { type: 'error' });
+    // console.error('Cancel error:', error);
+    showToast(error.message || 'Could not cancel the order. Please try again.', { type: 'error' });
   } finally {
     setCancelling(false);
   }

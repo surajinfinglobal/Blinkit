@@ -6,6 +6,7 @@ import { addToCart } from "../services/cartService";
 import PulseSplash from '../components/PulseSplash.jsx';
 import Wishlist from '../assets/Blinkit_ Wishlist _Empty .png'
 import { SERVER_ERROR_IMAGE_URL } from '../services/assetService.js'
+import { getOrderPricingConfig } from '../services/orderplaceService.js'
 
 import {
   clearFavoritesAPI,
@@ -53,6 +54,8 @@ const FavouriteScreen = () => {
 
   // ---- State ----
   const [products, setProducts] = useState([]);
+  const [freeDeliveryAt, setFreeDeliveryAt] = useState(null);
+  const [pricingError, setPricingError] = useState("");
   const [loadingFavorites, setLoadingFavorites] = useState(() => Boolean(localStorage.getItem("token")));
   const [favoritesError, setFavoritesError] = useState("");
   const [favoritesReload, setFavoritesReload] = useState(0);
@@ -69,6 +72,26 @@ const FavouriteScreen = () => {
   const addedAllTimer = useRef(null);
   const toastSequence = useRef(0);
   const sortDropdownRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!localStorage.getItem("token")) return undefined;
+
+    getOrderPricingConfig()
+      .then((config) => {
+        if (!cancelled) setFreeDeliveryAt(config.freeDeliveryAt);
+      })
+      .catch((error) => {
+        // console.error("Wishlist pricing config load error:", error);
+        if (!cancelled) {
+          setPricingError(error.message || "Free delivery details could not be loaded");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -101,7 +124,7 @@ const FavouriteScreen = () => {
         if (!cancelled) setProducts(favoriteProducts);
       } catch (error) {
         console.error("Favourites load error:", error);
-        if (!cancelled) setFavoritesError(error.message || "Favourites load nahi hue");
+        // if (!cancelled) setFavoritesError(error.message || "Unable to load favourites");
       } finally {
         if (!cancelled) setLoadingFavorites(false);
       }
@@ -185,8 +208,8 @@ const FavouriteScreen = () => {
     try {
       await removeFavoriteAPI(id);
     } catch (error) {
-      console.error("Favourite remove error:", error);
-      showToast(error.message || "Favourite remove nahi hua", { type: "error" });
+      // console.error("Favourite remove error:", error);
+      showToast(error.message || "Could not remove the favourite. Please try again.", { type: "error" });
       return false;
     }
 
@@ -198,8 +221,8 @@ const FavouriteScreen = () => {
           try {
             await addFavoriteAPI(id);
           } catch (error) {
-            console.error("Favourite restore error:", error);
-            showToast(error.message || "Favourite restore nahi hua", { type: "error" });
+            // console.error("Favourite restore error:", error);
+            showToast(error.message || "Could not restore the favourite. Please try again.", { type: "error" });
             return;
           }
           setProducts((prev) => {
@@ -231,15 +254,15 @@ const FavouriteScreen = () => {
               setProducts(backup);
               setToast(null);
             } catch (error) {
-              console.error("Favourite restore error:", error);
-              showToast(error.message || "Favourites restore nahi hue", { type: "error" });
+              // console.error("Favourite restore error:", error);
+              showToast(error.message || "Could not restore favourites. Please try again.", { type: "error" });
             }
           },
         },
       });
     } catch (error) {
-      console.error("Favourite clear error:", error);
-      showToast(error.message || "Favourites clear nahi hue", { type: "error" });
+      // console.error("Favourite clear error:", error);
+      showToast(error.message || "Could not clear favourites. Please try again.", { type: "error" });
     } finally {
       setClearingFavorites(false);
     }
@@ -253,8 +276,8 @@ const FavouriteScreen = () => {
       });
       return true;
     } catch (error) {
-      console.error("Add to cart error:", error);
-      showToast(error.message || "Product add nahi ho paya", { type: "error" });
+      // console.error("Add to cart error:", error);
+      showToast(error.message || "Could not add the product to your cart. Please try again.", { type: "error" });
       return false;
     }
   };
@@ -273,7 +296,10 @@ const FavouriteScreen = () => {
         action: { label: "View cart", onClick: () => navigate("/cart") },
       });
     } else {
-      showToast(`${ok} of ${products.length} items add hue`, { type: "error" });
+      showToast(
+        `${ok} items added; ${products.length - ok} could not be added.`,
+        { type: "error" }
+      );
     }
   };
 
@@ -531,10 +557,22 @@ const FavouriteScreen = () => {
             {/* ================= Wishlist total + free delivery + Add all ================= */}
             {products.length > 0 && (
               <div className="px-4 mt-2 mb-3 fade-up" style={{ animationDelay: "150ms" }}>
-                <FreeDeliveryProgress
-                  total={wishlistTotal}
-                  itemsCount={filteredProducts.length}
-                />
+                {freeDeliveryAt !== null ? (
+                  <FreeDeliveryProgress
+                    total={wishlistTotal}
+                    itemsCount={filteredProducts.length}
+                    freeDeliveryAt={freeDeliveryAt}
+                  />
+                ) : (
+                  <p
+                    role={pricingError ? "alert" : undefined}
+                    className="text-center text-[11px] text-[#707972]"
+                  >
+                    {pricingError
+                      ? "Free delivery details could not be loaded."
+                      : "Loading free delivery details..."}
+                  </p>
+                )}
                 <button
                   onClick={handleAddAll}
                   disabled={addingAll}
@@ -604,7 +642,7 @@ const FavouriteScreen = () => {
               </div>
               <h3 className="text-[18px] font-bold text-gray-900">Clear wishlist?</h3>
               <p className="mb-6 mt-1 text-[13px] text-gray-500">
-                Saare {products.length} favourite items hat jayenge. Aap Undo kar sakte ho.
+                This will remove all {products.length} favourite items. You can undo this action.
               </p>
               <div className="flex w-full gap-3">
                 <button

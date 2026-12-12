@@ -2,21 +2,30 @@
 const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 const { randomBytes } = require("node:crypto");
+const {
+  calculateOrderPricing,
+  getOrderPricingConfig,
+} = require("../services/orderPricing");
+
+exports.getPricingConfig = (req, res) => {
+  return res.status(200).json({
+    success: true,
+    pricing: getOrderPricingConfig(),
+  });
+};
 
 exports.placeOrder = async (req, res) => {
-    console.log("Place order request body:", req.body);
   try {
     const {
-      items,
       address,
       paymentMethod,
-      billDetails,
       coupon,
     } = req.body;
 
-    if (!Array.isArray(items) || items.length === 0) {
+    const cart = await Cart.findOne({ userId: req.user._id });
+    if (!cart || cart.items.length === 0) {
       return res.status(400).json({
-        message: "Order items are required",
+        message: "Your cart is empty",
       });
     }
 
@@ -42,68 +51,65 @@ exports.placeOrder = async (req, res) => {
       });
     }
 
-    const invalidItem = items.some(
+    const invalidItem = cart.items.some(
       (item) =>
         !item ||
-        typeof item !== "object" ||
-        Array.isArray(item) ||
-        typeof item.id !== "string" ||
-        !item.id.trim() ||
+        typeof item.productId !== "string" ||
+        !item.productId.trim() ||
         typeof item.name !== "string" ||
         !item.name.trim() ||
         typeof item.unit !== "string" ||
         !item.unit.trim() ||
-        !Number.isFinite(item.basePrice) ||
-        item.basePrice < 0 ||
+        !Number.isFinite(item.price) ||
+        item.price < 0 ||
         !Number.isInteger(item.qty) ||
-        item.qty < 1 ||
-        typeof item.image !== "string"
+        item.qty < 1
     );
 
     if (invalidItem) {
       return res.status(400).json({
-        message: "Each order item must include id, name, unit, a valid basePrice, a positive integer qty, and an image string",
+        message: "Your cart contains an invalid item",
       });
     }
 
-    // Production: verify product IDs, prices and stock in the database.
-    const normalizedItems = items.map((item) => ({
-      productId: item.id.trim(),
+    const normalizedItems = cart.items.map((item) => ({
+      productId: item.productId.trim(),
       name: item.name.trim(),
       unit: item.unit.trim(),
-      price: item.basePrice,
+      price: item.price,
       quantity: item.qty,
-      image: item.image.trim(),
+      image: item.image || "",
     }));
 
-    // Recalculate using validated item prices.
     const itemTotal = normalizedItems.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0
     );
-
-    const handlingFee = Number(billDetails?.handlingFee ?? 0);
-    const deliveryFee = Number(billDetails?.deliveryFee ?? 0);
-    const discount = Number(billDetails?.discount ?? 0);
-
-    if (
-      ![handlingFee, deliveryFee, discount].every(
-        (value) => Number.isFinite(value) && value >= 0
-      )
-    ) {
+    if (!Number.isFinite(itemTotal)) {
       return res.status(400).json({
-        message: "Invalid bill details",
+        message: "Your cart total is invalid",
       });
     }
 
-    // Verify fees and discount on the server in production.
-    const grandTotal = Math.max(
-      0,
-      itemTotal + handlingFee + deliveryFee - discount
-    );
+    const couponCode =
+      typeof coupon?.code === "string" ? coupon.code : "";
+    const pricing = calculateOrderPricing(itemTotal, couponCode);
+    if (pricing.error) {
+      return res.status(400).json({ message: pricing.error });
+    }
+
+    const {
+      handlingFee,
+      deliveryFee,
+      discount,
+      savedAmount,
+      grandTotal,
+      couponCode: appliedCouponCode,
+      couponApplied,
+    } = pricing;
 
     const order = await Order.create({
-      userId: req.user.id,
+      userId: req.user._id,
       orderId: `ORD-${Date.now().toString(36).toUpperCase()}-${randomBytes(4).toString("hex").toUpperCase()}`,
       items: normalizedItems,
       deliveryAddress: {
@@ -115,19 +121,18 @@ exports.placeOrder = async (req, res) => {
         lng: address.lng,
       },
       paymentMethod,
-      paymentStatus:
-        paymentMethod === "COD" ? "pending" : "pending",
+      paymentStatus: "pending",
       billDetails: {
         itemTotal,
         handlingFee,
         deliveryFee,
         discount,
-        savedAmount: Number(billDetails?.savedAmount ?? 0),
+        savedAmount,
         grandTotal,
       },
       coupon: {
-        code: coupon?.applied ? coupon.code : "",
-        applied: Boolean(coupon?.applied),
+        code: couponApplied ? appliedCouponCode : "",
+        applied: couponApplied,
       },
     });
 

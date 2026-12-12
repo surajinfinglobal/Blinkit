@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import FilterPills from "../components/FilterPills";
 import SearchInput from "../components/SearchInput";
 import StatusSelect from "../components/StatusSelect";
+import { createPortal } from 'react-dom';
 import PageHeader from "../components/PageHeader";
 import { STATUS_STYLES } from "../data/adminData";
 import { initials, inr } from "../utils";
@@ -16,6 +17,7 @@ const textBtn =
 export default function OrdersSection({ data, telemetry, externalQuery, standalone }) {
   const notify = useToast();
   const { orders, riders, changeOrderStatus, cancelOrder, assignOrderToRider } = data;
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [spin, setSpin] = useState(0);
@@ -79,6 +81,57 @@ export default function OrdersSection({ data, telemetry, externalQuery, standalo
           </button>
         </div>
       </div>
+
+
+
+      {showCancelModal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm backdrop-in"
+            onClick={() => setShowCancelModal(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cancel Order"
+              className="zoom-in flex w-full max-w-[320px] flex-col items-center rounded-2xl bg-white p-5 text-center shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+                <svg
+                  className="h-6 w-6 fill-none stroke-current"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  viewBox="0 0 24 24"
+                >
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <line x1="10" y1="11" x2="10" y2="17" />
+                  <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+
+              </div>
+              <h3 className="text-[18px] font-bold text-gray-900">Cancel Order?</h3>
+              <p className="mb-6 mt-1 text-[13px] text-gray-500">Are you sure you want to cancel this order?</p>
+              <div className="flex w-full gap-3">
+                <button
+                  onClick={() => setShowCancelModal(false)}
+                  className="flex-1 rounded-xl bg-gray-100 py-2.5 text-[14px] font-semibold text-gray-700 transition-transform active:scale-95"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => cancelOrder(o.id)}
+                  className="flex-1 rounded-xl bg-red-500 py-2.5 text-[14px] font-semibold text-white shadow-sm transition-transform active:scale-95"
+                >
+                  Yes, Cancel Order
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}.
 
       {/* Table */}
       <div className="overflow-visible rounded-2xl bg-surface-container-lowest shadow-sm">
@@ -154,7 +207,7 @@ export default function OrdersSection({ data, telemetry, externalQuery, standalo
                             <div>
                               <div className="font-label-md text-label-md font-bold">{rider.name}</div>
                               <div className="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
-                                <span className="material-symbols-outlined text-[14px] text-tertiary">bolt</span>{rider.vehicle} ({rider.reg})
+                                <span className="material-symbols-outlined text-[14px] text-tertiary"></span>{rider.vehicle} {rider.reg}
                               </div>
                             </div>
                           </div>
@@ -175,20 +228,20 @@ export default function OrdersSection({ data, telemetry, externalQuery, standalo
                             >
                               <option value="">Select rider</option>
                               {riders.map((entry) => (
-                                  <option
-                                    key={entry.id}
-                                    value={entry.id}
-                                    disabled={entry.status !== "available" && entry.id !== o.riderId}
-                                  >
-                                    {entry.name} ({entry.id === o.riderId
-                                      ? "Current"
-                                      : entry.status === "available"
-                                        ? "Available"
-                                        : entry.status === "break"
-                                          ? "On Break"
-                                          : "In Transit"})
-                                  </option>
-                                ))}
+                                <option
+                                  key={entry.id}
+                                  value={entry.id}
+                                  disabled={entry.status !== "available" && entry.id !== o.riderId}
+                                >
+                                  {entry.name} ({entry.id === o.riderId
+                                    ? "Current"
+                                    : entry.status === "available"
+                                      ? "Available"
+                                      : entry.status === "break"
+                                        ? "On Break"
+                                        : "In Transit"})
+                                </option>
+                              ))}
                             </select>
                             <button
                               type="button"
@@ -226,16 +279,14 @@ export default function OrdersSection({ data, telemetry, externalQuery, standalo
                         {o.status === "pending" && (
                           <button type="button" className={textBtn} onClick={() => notify(`Payment check ping sent for #${o.id}`, "payment")}>Verify</button>
                         )}
-                        {(o.status === "delivered" || cancelled) && (
                         <button type="button" className={textBtn} onClick={() => setDetailOrder(o)}>Details</button>
-                        )}
                         {!cancelled && (
                           <button type="button" className={iconBtn} title="View Invoice" aria-label="View invoice" onClick={() => notify(`Opening e-invoice for #${o.id}...`, "print")}>
                             <span className="material-symbols-outlined text-[18px]">receipt_long</span>
                           </button>
                         )}
                         {(o.status === "pending" || o.status === "packing") && (
-                          <button type="button" title="Cancel Order" aria-label="Cancel order" onClick={() => cancelOrder(o.id)} className="cursor-pointer rounded-lg bg-surface-container-low p-1.5 text-error transition-all hover:bg-error-container active:scale-90">
+                          <button type="button" title="Cancel Order" aria-label="Cancel order" onClick={() => setShowCancelModal(true)} className="cursor-pointer rounded-lg bg-surface-container-low p-1.5 text-error transition-all hover:bg-error-container active:scale-90">
                             <span className="material-symbols-outlined text-[18px]">close</span>
                           </button>
                         )}
@@ -255,12 +306,12 @@ export default function OrdersSection({ data, telemetry, externalQuery, standalo
             </div>
           )}
         </div>
-<OrderDetailsModal
-        open={!!detailOrder}
-        order={detailOrder}
-        rider={detailOrder ? riderOf(detailOrder) : null}
-        onClose={() => setDetailOrder(null)}
-      />
+        <OrderDetailsModal
+          open={!!detailOrder}
+          order={detailOrder}
+          rider={detailOrder ? riderOf(detailOrder) : null}
+          onClose={() => setDetailOrder(null)}
+        />
 
       </div>
     </div>

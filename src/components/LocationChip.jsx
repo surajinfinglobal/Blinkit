@@ -187,8 +187,8 @@ export default function LocationChip({
         type: 'success',
       });
     } catch (error) {
-      console.error('Delete address error:', error);
-      showToast(error.message || 'Address delete nahi ho paya', {
+      // console.error('Delete address error:', error);
+      showToast(error.message || 'Could not delete the address. Please try again.', {
         type: 'error',
       });
     }
@@ -201,7 +201,7 @@ export default function LocationChip({
 
   const useCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setLocError("Aapka browser location support nahi karta. Address manually add karo.");
+      setLocError("Your browser does not support location services. Enter your address manually.");
       return;
     }
     setLocating(true);
@@ -238,7 +238,6 @@ export default function LocationChip({
           lat: latitude,
           lng: longitude,
         };
-        console.log(current);
         setAddresses((prev) => [current, ...prev.filter((a) => a.id !== "current")]);
         setCurrentLocation(current);
         setSelectedId("current");
@@ -256,9 +255,9 @@ export default function LocationChip({
             lat: latitude,
             lng: longitude,
           };
-          console.log("📤 Saving current location to API:", addressPayload);
+          // console.log("Saving current location to API:", addressPayload);
           const resp = await addAddressAPI(addressPayload);
-          console.log("✅ API Response (current location):", resp);
+          // console.log("✅API Response (current location):", resp);
           const saved = resp.address || resp;
           if (saved?._id) {
             const addr = {
@@ -279,7 +278,7 @@ export default function LocationChip({
           // refresh addresses after saving
           fetchAddresses();
         } catch (error) {
-          console.error("❌ Save current location error:", error);
+          // console.error("❌ Save current location error:", error);
           setSelectedId("current");
           saveJSON(SEL_KEY, "current");
         }
@@ -291,8 +290,8 @@ export default function LocationChip({
         setLocating(false);
         setLocError(
           err.code === 1
-            ? "Location permission deny hai. Browser settings mein allow karo ya address manually add karo."
-            : "Location nahi mil paayi. Dobara try karo ya manually add karo."
+            ? "Location permission denied. Allow it in your browser settings or enter your address manually."
+            : "Could not determine your location. Please try again or enter your address manually."
         );
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -377,7 +376,7 @@ export default function LocationChip({
         return nextAddresses[0]?.id ?? null;
       });
     } catch (error) {
-      console.error("Fetch addresses error:", error);
+      // console.error("Fetch addresses error:", error);
     }
     finally {
       setLoading(false);                // success ho ya error, skeleton hat jaye
@@ -391,14 +390,14 @@ export default function LocationChip({
 
   const saveNewAddress = async () => {
     const errors = {};
-    if (!form.house.trim()) errors.house = "House / Flat number required hai";
-    if (!form.area.trim()) errors.area = "Area / Street required hai";
-    if (!form.city.trim()) errors.city = "City required hai";
-    if (!/^\d{6}$/.test(form.pincode)) errors.pincode = "6-digit valid pincode daalo";
+    if (!form.house.trim()) errors.house = "House / flat number is required.";
+    if (!form.area.trim()) errors.area = "Area / street is required.";
+    if (!form.city.trim()) errors.city = "City is required.";
+    if (!/^\d{6}$/.test(form.pincode)) errors.pincode = "Enter a valid 6-digit PIN code.";
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setFormError("Kuch fields galat hain, check karein.");
+      setFormError("Some fields are invalid. Please check them.");
       return;
     }
 
@@ -421,14 +420,14 @@ export default function LocationChip({
 
 
 
-    console.log("📤 Sending Address to API:", addressPayload);
+    // console.log("Sending Address to API:", addressPayload);
 
     try {
       setSaving(true);
       const response = await addAddressAPI(addressPayload);
-      console.log("✅ API Response:", response);
+      // console.log("✅ API Response:", response);
       const saved = response.address;
-      console.log("✅ Address saved in DB:", saved);
+      // console.log("✅ Address saved in DB:", saved);
 
       const line = `${form.house}, ${form.area}, ${form.city} - ${form.pincode}`;
       const addr = {
@@ -448,9 +447,9 @@ export default function LocationChip({
       setShowSheet(false);
       showToast("Address saved successfully");
     } catch (error) {
-      console.error("❌ Save address error:", error);
-      setFormError(error.message || "Address save nahi ho paya");
-      showToast(error.message || "Address save nahi ho paya", { type: "error" });
+      // console.error("Save address error:", error);
+      setFormError(error.message || "Could not save the address. Please try again.");
+      showToast(error.message || "Could not save the address. Please try again.", { type: "error" });
     } finally {
       setSaving(false);
     }
@@ -556,7 +555,7 @@ export default function LocationChip({
                         {locating ? "Locating you..." : "Use my current location"}
                       </span>
                       <span className="block text-[10px] text-gray-500">
-                        GPS se automatically address uthayenge
+                        Use GPS to find your address automatically.
                       </span>
                     </span>
                   </button>
@@ -580,7 +579,7 @@ export default function LocationChip({
                   </p>
                   {addresses.length === 0 && (
                     <p className="text-[12px] text-gray-400 py-3">
-                      Koi saved address nahi hai. Naya add karo.
+                      No saved addresses. Add a new one.
                     </p>
                   )}
 

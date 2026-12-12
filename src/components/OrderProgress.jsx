@@ -56,13 +56,13 @@ export default function OrderProgress({ status = "received", className = "" }) {
                     </span>
                   </div>
                   <span
-                    className={`w-full truncate text-center text-[9px] ${
-                      current ? "font-bold text-[#0C831F]" : complete ? "font-medium text-[#121c2a]" : "text-[#5f5e61]"
+                    className={`w-full truncate text-center text-[10px]  ${
+                      current ? "font-bold text-[#fffff]" : complete ? "font-medium text-[#121c2a]" : "text-[#5f5e61]"
                     }`}
                   >
                     {step.label}
                   </span>
-                  <span className="text-[8px] text-[#707972]">
+                  <span className="text-[10px] text-dark font-semibold">
                     {complete ? "Done" : current ? "Current" : "Upcoming"}
                   </span>
                 </div>

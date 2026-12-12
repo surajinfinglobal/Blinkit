@@ -65,9 +65,9 @@ export default function KpiStrip({ telemetry = {}, extraRiders = 0, onReviewKyc,
       />
       <KpiCard
         label="Cancelled Orders" icon="cancel" tone="error" delay={240}
-        value={<CountUp value={cancelledOrders || 12} />}
+        value={<CountUp value={cancelledOrders} />}
         badge={<span className="rounded-md bg-error-container px-1.5 py-0.5 font-label-sm text-label-sm font-bold text-on-error-container">Cancelled</span>}
-        footer={<><span>Cancelled orders</span><span className="font-semibold text-on-surface">Dummy/Actual</span></>}
+        footer={<><span>Cancelled orders</span><span className="font-semibold text-on-surface">Actual</span></>}
       />
     </div>
   );

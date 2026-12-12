@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from 'react-dom';
 import { useToast } from "./Toast";
 
 export default function Header({ onMenu, onSearch, admin, onLogout, notifications = [], onMarkNotificationsRead }) {
   const notify = useToast();
+  const [showLogout, setLoggingOut] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -38,6 +40,46 @@ export default function Header({ onMenu, onSearch, admin, onLogout, notification
 
         
       </div>
+      { showLogout && createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm backdrop-in"
+            onClick={() => setLoggingOut(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cancel Order"
+              className="zoom-in flex w-full max-w-[320px] flex-col items-center rounded-2xl bg-white p-5 text-center shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+                <svg className="h-6 w-6 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+
+              </div>
+              <h3 className="text-[18px] font-bold text-gray-900">Log Out?</h3>
+              <p className="mb-6 mt-1 text-[13px] text-gray-500">Are you sure you want to log out of your account?</p>
+              <div className="flex w-full gap-3">
+                <button
+                  onClick={() => setLoggingOut(false)}
+                  className="flex-1 rounded-xl bg-gray-100 py-2.5 text-[14px] font-semibold text-gray-700 transition-transform active:scale-95"
+                >
+                  Cancel
+                </button>
+                <button
+                   onClick={onLogout}
+                  className="flex-1 rounded-xl bg-red-500 py-2.5 text-[14px] font-semibold text-white shadow-sm transition-transform active:scale-95"
+                >
+                  Yes, Log out
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}.
 
       <div className="flex items-center gap-space-md">
         <div className="flex items-center gap-1 rounded-full bg-surface-container-low p-1">
@@ -90,7 +132,7 @@ export default function Header({ onMenu, onSearch, admin, onLogout, notification
             <div className="font-label-md text-label-md font-bold leading-tight text-on-surface">{admin.name}</div>
             <div className="font-label-sm text-label-sm capitalize text-on-surface-variant">{admin.role}</div>
           </div>
-          <button type="button" onClick={onLogout} aria-label="Log out" title="Log out" className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant transition-colors hover:bg-error-container hover:text-error">
+          <button type="button" onClick={() => setLoggingOut(true)} aria-label="Log out" title="Log out" className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant transition-colors hover:bg-error-container hover:text-error">
             <span className="material-symbols-outlined text-[18px]">logout</span>
           </button>
         </div>

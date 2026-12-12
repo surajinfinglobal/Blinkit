@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { inr, initials } from "../utils";
 import { STATUS_STYLES } from "../data/adminData";
 
@@ -25,11 +26,16 @@ const statusPill = (status) => {
 export default function OrderDetailsModal({ open, onClose, order, rider }) {
   useEffect(() => {
     if (!open) return;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   if (!open || !order) return null;
@@ -55,11 +61,11 @@ export default function OrderDetailsModal({ open, onClose, order, rider }) {
   const customer = order.customer || {};
   const address = order.deliveryAddress || customer.address || {};
 
-  return (
+  return createPortal(
     <div
       aria-hidden={!open}
       onClick={onClose}
-      className={`fixed inset-0 z-[80] flex items-center justify-center bg-on-background/40 backdrop-blur-sm transition-all duration-300 ${
+      className={`fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-4 bg-on-background/40 backdrop-blur-sm transition-all duration-300 ${
         open ? "visible opacity-100" : "invisible opacity-0"
       }`}
     >
@@ -68,11 +74,11 @@ export default function OrderDetailsModal({ open, onClose, order, rider }) {
         aria-modal="true"
         aria-label="Order Details"
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] bg-surface-container-lowest shadow-[0_80px_160px_-100px_rgba(15,23,42,1)] transition-all duration-300 ease-out ${
+        className={`relative flex max-h-[calc(100vh_-_2rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-[28px] bg-surface-container-lowest shadow-[0_80px_160px_-100px_rgba(15,23,42,1)] transition-all duration-300 ease-out ${
           open ? "scale-100 opacity-100" : "scale-95 opacity-0"
         }`}
       >
-        <header className="flex items-start justify-between border-b border-outline-variant/40 px-space-lg py-5">
+        <header className="flex shrink-0 items-start justify-between border-b border-outline-variant/40 px-space-lg py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-container/40 text-on-primary-container">
               <span className="material-symbols-outlined text-[24px]">receipt_long</span>
@@ -106,7 +112,7 @@ export default function OrderDetailsModal({ open, onClose, order, rider }) {
           </div>
         </header>
 
-        <div className="grid flex-1 grid-cols-1 gap-6 overflow-y-auto px-space-lg py-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto overscroll-contain px-space-lg py-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="flex flex-col gap-6">
             <section className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest">
               <div className="flex items-center justify-between border-b border-outline-variant/40 px-5 py-4">
@@ -264,7 +270,7 @@ export default function OrderDetailsModal({ open, onClose, order, rider }) {
           </div>
         </div>
 
-        <footer className="flex items-center justify-end gap-2 border-t border-outline-variant/40 px-space-lg py-4">
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-outline-variant/40 px-space-lg py-4">
           <button
             type="button"
             onClick={onClose}
@@ -274,6 +280,7 @@ export default function OrderDetailsModal({ open, onClose, order, rider }) {
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

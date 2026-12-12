@@ -1,3 +1,19 @@
+import BabyCareIcon from '../assets/icons/Baby_Care.png';
+import BeautyWellnessIcon from '../assets/icons/Beauty_Wellness.png';
+import DairyBakeryIcon from '../assets/icons/Dairy_Bakery.png';
+import DryFruitsIconAll from '../assets/icons/Dry_Fruits.png';
+import ElectronicsIconAll from '../assets/icons/Electronics.png';
+import FruitsIconAll from '../assets/icons/Fruits.png';
+import HomeKitchenIcon from '../assets/icons/Home_Kitchen.png';
+import HouseholdIcon from '../assets/icons/Household.png';
+import PersonalCareIcon from '../assets/icons/Personal_Care.png';
+import PetCareIcon from '../assets/icons/Pet_Care.png';
+import SnacksDrinksIcon from '../assets/icons/Snacks_Drinks.png';
+import VegetablesIconAll from '../assets/icons/Vegetables.png';
+import VegetablesIcon from '../assets/icons2/Vegetables.png';
+import FruitsIcon from '../assets/icons2/Fruits.png';
+import DryFruitsIcon from '../assets/icons2/Dry_Fruits.png';
+import ElectronicsIcon from '../assets/icons2/Electronics.png';
 export const categories = ['Vegetables', 'Fruits', 'Dry Fruits', 'Electronics'];
 
  const categoryIcons = {
@@ -7,6 +23,26 @@ export const categories = ['Vegetables', 'Fruits', 'Dry Fruits', 'Electronics'];
   'Dry Fruits': { icon: 'grain', anim: 'group-hover:rotate-45', color: 'text-amber-700' },
   Electronics: { icon: 'devices', anim: 'group-hover:scale-110', color: 'text-sky-600' },
 };
+const categoryImages = {
+  Vegetables: VegetablesIcon,
+  Fruits: FruitsIcon,
+  'Dry Fruits': DryFruitsIcon,
+  Electronics: ElectronicsIcon,
+};
+const allCategoryIcons = [
+  { name: 'Baby Care', src: BabyCareIcon },
+  { name: 'Beauty & Wellness', src: BeautyWellnessIcon },
+  { name: 'Dairy & Bakery', src: DairyBakeryIcon },
+  { name: 'Dry Fruits', src: DryFruitsIconAll },
+  { name: 'Electronics', src: ElectronicsIconAll },
+  { name: 'Fruits', src: FruitsIconAll },
+  { name: 'Home & Kitchen', src: HomeKitchenIcon },
+  { name: 'Household', src: HouseholdIcon },
+  { name: 'Personal Care', src: PersonalCareIcon },
+  { name: 'Pet Care', src: PetCareIcon },
+  { name: 'Snacks & Drinks', src: SnacksDrinksIcon },
+  { name: 'Vegetables', src: VegetablesIconAll },
+];
 
   const organicVegetables = [
     {
@@ -311,4 +347,4 @@ export const productsByCategory = {
   Electronics: electronicsArr,
 };
 
-export { organicVegetables, organicFruits, dryFruits, electronics, mixedVegetables,categoryIcons };
+export { organicVegetables, organicFruits, dryFruits, electronics, mixedVegetables,categoryIcons,allCategoryIcons,categoryImages };
