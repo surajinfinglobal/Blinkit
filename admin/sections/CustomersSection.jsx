@@ -4,14 +4,72 @@ import PageHeader from "../components/PageHeader";
 import { initials, inr, downloadCSV } from "../utils";
 import { useToast } from "../components/Toast";
 
+const normalizePhone = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+};
+const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
+const customerIdentityKeys = (customer = {}) => {
+  const keys = [];
+  if (customer.id != null && String(customer.id)) keys.push(`id:${customer.id}`);
+
+  const phone = normalizePhone(customer.phone);
+  if (phone) keys.push(`phone:${phone}`);
+
+  const email = normalizeEmail(customer.email);
+  if (email) keys.push(`email:${email}`);
+
+  return keys;
+};
+
 export default function CustomersSection({ data, standalone }) {
   const notify = useToast();
-  const { customers } = data;
-  console.log(data);
+  const { customers, orders = [] } = data;
   const [cohort, setCohort] = useState("all");
   const [query, setQuery] = useState("");
 
+  const orderStats = useMemo(() => {
+    const ordersByIdentity = new Map();
+    const addOrderIdentity = (key, orderIndex) => {
+      if (!ordersByIdentity.has(key)) ordersByIdentity.set(key, new Set());
+      ordersByIdentity.get(key).add(orderIndex);
+    };
 
+    orders.forEach((order, index) => {
+      customerIdentityKeys(order.customer || {}).forEach((key) =>
+        addOrderIdentity(key, index)
+      );
+    });
+
+    const stats = new Map();
+    customers.forEach((customer) => {
+      const matchingOrderIndexes = new Set();
+      customerIdentityKeys(customer).forEach((key) => {
+        ordersByIdentity.get(key)?.forEach((index) => matchingOrderIndexes.add(index));
+      });
+      if (matchingOrderIndexes.size > 0) {
+        const amountSpent = [...matchingOrderIndexes].reduce((total, index) => {
+          const order = orders[index];
+          return order.status === "delivered"
+            ? total + (Number(order.total) || 0)
+            : total;
+        }, 0);
+        stats.set(String(customer.id), {
+          count: matchingOrderIndexes.size,
+          amountSpent,
+        });
+      }
+    });
+    return stats;
+  }, [customers, orders]);
+
+  const getMatchedOrderStats = (customer) =>
+    orderStats.get(String(customer.id)) ?? null;
+  const getMatchedOrderCount = (customer) => getMatchedOrderStats(customer)?.count ?? null;
+  const getCustomerOrderCount = (customer) =>
+    getMatchedOrderCount(customer) ?? (Number(customer.orders) || 0);
+  const getCustomerAmountSpent = (customer) =>
+    getMatchedOrderStats(customer)?.amountSpent ?? (Number(customer.ltv) || 0);
 
   const visible = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -24,8 +82,8 @@ export default function CustomersSection({ data, standalone }) {
 
   const exportCSV = () => {
     downloadCSV("customers.csv", [
-      ["ID", "Name", "Phone", "Email", "Hub", "Orders", "LTV", "Wallet", "Status"],
-      ...visible.map((c) => [c.id, c.name, c.phone, c.email, c.hub, c.orders, c.ltv, c.wallet, c.status]),
+      ["ID", "Name", "Phone", "Email", "Hub", "Orders", "Total Spend", "Wallet", "Status"],
+      ...visible.map((c) => [c.id, c.name, c.phone, c.email, c.hub, getCustomerOrderCount(c), getCustomerAmountSpent(c), c.wallet, c.status]),
     ]);
     notify(`Downloaded ${visible.length} customers as CSV`, "file_download");
   };
@@ -51,7 +109,7 @@ export default function CustomersSection({ data, standalone }) {
             <thead>
               <tr className="bg-surface-container-low/70 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
               {/* "Wallet Balance", */}
-                {["Customer Profile", "Contact Details", "Primary Pod & Address", "Orders / LTV Spend",  "Status", "Actions"].map((h, i) => (
+                {["Customer Profile", "Contact Details", "Primary Pod & Address", "Total Orders / Total Spent", "Status", "Actions"].map((h, i) => (
                   <th key={h} className={`px-space-md py-3.5 font-bold ${i === 6 ? "text-right" : ""}`}>{h}</th>
                 ))}
               </tr>
@@ -59,6 +117,11 @@ export default function CustomersSection({ data, standalone }) {
             <tbody key={`${cohort}-${query}`} className="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
               {visible.map((c, i) => {
                 const flagged = c.status === "restricted";
+                const orderCount = getCustomerOrderCount(c);
+                const amountSpent = getCustomerAmountSpent(c);
+                const orderNote = getMatchedOrderCount(c) !== null
+                  ? `${orderCount} lifetime ${orderCount === 1 ? "order" : "orders"}`
+                  : c.ordersNote;
                 return (
                   <tr key={c.id} style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }} className="row-in transition-colors hover:bg-surface-container-low/40">
                     <td className="whitespace-nowrap px-space-md py-4">
@@ -83,8 +146,8 @@ export default function CustomersSection({ data, standalone }) {
                       <div className="max-w-[210px] truncate font-label-sm text-label-sm text-on-surface-variant">{c.address}</div>
                     </td>
                     <td className="whitespace-nowrap px-space-md py-4">
-                      <div className="font-label-md text-label-md font-extrabold">{inr(c.ltv)}</div>
-                      <div className={`font-label-sm text-label-sm ${flagged ? "text-error" : "text-on-surface-variant"}`}>{c.ordersNote}</div>
+                      <div className="font-label-md text-label-md font-extrabold">{inr(amountSpent)}</div>
+                      <div className={`font-label-sm text-label-sm ${flagged ? "text-error" : "text-on-surface-variant"}`}>{orderNote}</div>
                     </td>
                     {/* <td className="whitespace-nowrap px-space-md py-4">
                       <span className={`rounded-full px-2 py-0.5 font-label-md text-label-md font-bold ${c.wallet > 0 ? "bg-tertiary-container/30 text-tertiary" : c.wallet < 0 ? "bg-error-container/40 text-error" : "bg-surface-container-low text-on-surface-variant"}`}>

@@ -11,14 +11,17 @@ const mapAdminOrder = (o, idx = 0) => {
   const summary = items.slice(0, 3).map((i) => i.name).join(", ");
   const total = o.billDetails?.grandTotal || 0;
   const mins = Math.floor((Date.now() - new Date(o.createdAt).getTime()) / 60000);
+  const customerId = o.userId?._id || o.userId || null;
   return {
     id: o.orderId || o._id?.slice(-6).toUpperCase() || `QC-${idx}`,
     dbId: o._id,
     mins: mins < 60 ? mins : Math.floor(mins / 60),
     type: o.paymentMethod === "COD" ? "Standard" : "Express",
     customer: {
+      id: customerId ? String(customerId) : null,
       name: o.userId?.fullName || "Customer",
       phone: o.userId?.phone || "",
+      email: o.userId?.email || "",
       address: o.deliveryAddress?.line || "",
     },
     items: items.length,
@@ -84,7 +87,7 @@ export default function useAdminData(notify) {
                 .join(", ");
 
             return {
-              id: u._id || `U-${idx}`,
+              id: u._id || u.id || `U-${idx}`,
               name: u.fullName || u.name || "Unknown",
               gold: false,
               since: u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : "N/A",

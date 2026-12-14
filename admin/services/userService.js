@@ -6,6 +6,7 @@ export async function getAllUsers() {
     const response = await fetch(`${API_BASE_URL}/user/all`, {
       headers: getAdminAuthHeaders(),
     });
+    console.log('Get all users response:', response);
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.message || 'Failed to fetch users');
