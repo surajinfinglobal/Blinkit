@@ -49,9 +49,16 @@ const SnowfallCanvas = ({ intensity = "magical", windEnabled = false }) => {
     });
 
     let animationFrameId;
+    let resumeTimer;
+    let isScrolling = false;
     let time = 0;
 
     const render = () => {
+      if (isScrolling || document.hidden) {
+        animationFrameId = undefined;
+        return;
+      }
+
       time += 0.016;
       ctx.clearRect(0, 0, width, height);
 
@@ -90,10 +97,32 @@ const SnowfallCanvas = ({ intensity = "magical", windEnabled = false }) => {
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const pauseWhileScrolling = () => {
+      isScrolling = true;
+      cancelAnimationFrame(animationFrameId);
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        isScrolling = false;
+        if (!document.hidden) animationFrameId = requestAnimationFrame(render);
+      }, 160);
+    };
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animationFrameId);
+      } else if (!isScrolling) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    document.addEventListener("scroll", pauseWhileScrolling, { capture: true, passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      clearTimeout(resumeTimer);
+      document.removeEventListener("scroll", pauseWhileScrolling, true);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("resize", handleResize);
     };
   }, [intensity, windEnabled]);

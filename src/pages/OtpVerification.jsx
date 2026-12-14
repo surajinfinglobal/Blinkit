@@ -165,7 +165,6 @@ const OTPVerification = () => {
         throw new Error(data.message || 'Invalid OTP');
       }
 
-      console.log("Login Successful:", data);
       
       // Token aur user details save karo
       if (data.token) {
@@ -187,7 +186,6 @@ const OTPVerification = () => {
 
   const handleResend = (e) => {
     e.preventDefault();
-    console.log("Resend OTP requested");
     // Yahan resend API call kar sakte hain
   };
 

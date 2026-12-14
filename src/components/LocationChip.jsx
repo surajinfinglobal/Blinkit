@@ -379,7 +379,7 @@ export default function LocationChip({
       // console.error("Fetch addresses error:", error);
     }
     finally {
-      setLoading(false);                // success ho ya error, skeleton hat jaye
+      setLoading(false);                
     }
   };
   useEffect(() => {

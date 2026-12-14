@@ -1,18 +1,21 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import snow from '../assets/festivals/Blinkit Christmas Snowball Fun.png'
-import Deer from '../assets/festivals/deer.png';
+import headerbg from '../assets/headerbg.webp';
+import man from '../assets/man.webp';
+import bucket from '../assets/bucket.webp';
+import bg from '../assets/bg.webp';
+
+
+import santa from '../assets/festivals/sweatshirt designs.png';
 import OnError from '../assets/Blinkit_Product_Loading_Error.png'
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
 import NoProduct from '../assets/Blinkit_No_Results.png'
-import santa from '../assets/festivals/sweatshirt designs.png'
 import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
 import { categories } from '../services/homeData.js';
 
 import Lenis from 'lenis';
 
-import SnowControls from '../components/SnowControls.jsx';
 import { searchProducts } from '../services/productApi.js';
 import {
   addToCart,
@@ -21,7 +24,7 @@ import {
   updateCartQuantity,
 } from "../services/cartService";
 import PulseSplash from '../components/PulseSplash.jsx';
-import {allCategoryIcons,categoryImages} from"../services/homeData";
+import { allCategoryIcons } from "../services/homeData";
 import { getDistanceAPI } from "../services/distanceService.js";
 import { addAddressAPI } from '../services/addressService.js';
 import { setSelectedAddress, subscribeToSelectedAddress } from "../services/selectedAddress.js";
@@ -56,6 +59,20 @@ const formatProductPrice = (product) => {
 
   return product.unit ? `${formattedPrice} / ${product.unit}` : formattedPrice;
 };
+
+const shuffleCategoryIcons = (items) => {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+};
+
+const HOME_CATEGORY_TILES = categories.map((name) => ({
+  name,
+  image: allCategoryIcons.find((category) => category.name === name)?.src,
+}));
 
 const EMPTY_ADDRESS_FORM = {
   house: "",
@@ -105,9 +122,10 @@ const LABEL_ICONS = {
 /* ================= PRODUCT UI COMPONENTS ================= */
 
 /* ADD button: idle -> loading spinner -> ✓ (1.5s) */
-const AddButton = ({ onAdd }) => {
+const AddButton = ({ onAdd, variant = "default" }) => {
   const [state, setState] = useState("idle"); // idle | loading | added
   const timer = useRef(null);
+  const isFlashButton = variant === "flash";
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const handleClick = async (e) => {
@@ -130,17 +148,23 @@ const AddButton = ({ onAdd }) => {
       onClick={handleClick}
       onKeyDown={(event) => event.stopPropagation()}
       aria-label="Add to cart"
-      className={`flex-shrink-0 flex items-center justify-center min-w-[34px] h-[18px] px-1.5 rounded border text-[9px] font-bold transition-all duration-200 active:scale-90 ${state === "added"
-        ? "added-pop border-[#259535] bg-[#EAF5EC] text-[#0C831F]"
-        : "border-[#F7D61D] bg-[#F7D61D]/10 text-gray-800 hover:bg-[#F7D61D]/30"
+      className={`flex-shrink-0 flex items-center justify-center font-bold transition-all duration-200 active:scale-90 ${isFlashButton
+        ? `h-8 w-8 rounded-full text-[20px] shadow-sm ${state === "added"
+          ? "added-pop bg-[#EAF5EC] text-[#0C831F]"
+          : "bg-[#0C831F] text-white hover:bg-[#096a19]"
+        }`
+        : `min-w-[44px] h-7 px-2.5 rounded-lg border text-[10px] ${state === "added"
+          ? "added-pop border-[#259535] bg-[#EAF5EC] text-[#0C831F]"
+          : "border-[#F7D61D] bg-[#F7D61D]/10 text-gray-800 hover:bg-[#F7D61D]/30"
+        }`
         }`}
     >
       {state === "loading" ? (
-        <span className="h-2.5 w-2.5 rounded-full border-2 border-black/20 border-t-black animate-spin" />
+          <span className={`h-2.5 w-2.5 rounded-full border-2 animate-spin ${isFlashButton ? "border-white/30 border-t-white" : "border-black/20 border-t-black"}`} />
       ) : state === "added" ? (
-        <i className="fa-solid fa-check text-[9px]"></i>
+          <i className={`fa-solid fa-check ${isFlashButton ? "text-[13px]" : "text-[9px]"}`}></i>
       ) : (
-        "ADD"
+        isFlashButton ? "+" : "ADD"
       )}
     </button>
   );
@@ -148,7 +172,7 @@ const AddButton = ({ onAdd }) => {
 
 const QuantityControl = ({ product, quantity, onUpdateQuantity, isUpdating }) => (
   <div
-    className="flex h-[24px] shrink-0 items-center overflow-hidden rounded-md bg-[#0C831F] text-white shadow-sm"
+    className="flex h-7 shrink-0 items-center overflow-hidden rounded-lg bg-[#0C831F] text-white shadow-sm"
     onClick={(event) => event.stopPropagation()}
     onKeyDown={(event) => event.stopPropagation()}
   >
@@ -157,11 +181,11 @@ const QuantityControl = ({ product, quantity, onUpdateQuantity, isUpdating }) =>
       aria-label={`Decrease ${product.name} quantity`}
       disabled={isUpdating}
       onClick={() => onUpdateQuantity(product.id, quantity - 1)}
-      className="flex h-full w-4 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
+      className="flex h-full w-5 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
     >
       −
     </button>
-    <span aria-live="polite" className="min-w-[18px] text-center text-[11px] font-bold">
+    <span aria-live="polite" className="min-w-5 text-center text-[11px] font-bold">
       {quantity}
     </span>
     <button
@@ -169,7 +193,7 @@ const QuantityControl = ({ product, quantity, onUpdateQuantity, isUpdating }) =>
       aria-label={`Increase ${product.name} quantity`}
       disabled={isUpdating}
       onClick={() => onUpdateQuantity(product.id, quantity + 1)}
-      className="flex h-full w-4 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
+      className="flex h-full w-5 items-center justify-center text-[16px] font-bold transition hover:bg-black/10 active:scale-90 disabled:opacity-60"
     >
       +
     </button>
@@ -208,18 +232,18 @@ const ProductCard = ({
           onSelect(product);
         }
       }}
-      className="group fade-up flex flex-col bg-white rounded-xl p-1.5 shadow-sm relative w-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+      className="group fade-up flex flex-col bg-white rounded-2xl border border-gray-100 p-2 shadow-sm relative w-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
       style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
     >
       {/* Image & Heart Button */}
-      <div className={`relative rounded-lg overflow-hidden aspect-square w-full ${loaded ? "bg-gray-50" : "shimmer"}`}>
+      <div className={`relative rounded-xl overflow-hidden aspect-square w-full ${loaded ? "bg-[#f7f8f4]" : "shimmer"}`}>
         <img
           ref={imgRef}
           alt={product.name}
           loading="lazy"
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
-          className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${loaded ? "opacity-100" : "opacity-0"
+          className={`w-full h-full object-contain p-2 transition-all duration-500 group-hover:scale-110 ${loaded ? "opacity-100" : "opacity-0"
             }`}
           src={product.image}
         />
@@ -231,26 +255,26 @@ const ProductCard = ({
             event.stopPropagation();
             onToggleFav();
           }}
-          className={`absolute top-1.5 right-1.5 w-5 h-5 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform ${isFav ? "text-red-500" : "text-gray-400"
+          className={`absolute top-2 right-2 w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform ${isFav ? "text-red-500" : "text-gray-400"
             }`}
         >
           <i
             key={isFav ? "on" : "off"}
-            className={`text-[10px] ${isFav ? "fa-solid fa-heart heart-pop" : "fa-regular fa-heart"}`}
+            className={`text-[12px] ${isFav ? "fa-solid fa-heart heart-pop" : "fa-regular fa-heart"}`}
           ></i>
         </button>
       </div>
 
       {/* Details */}
-      <div className="flex flex-col flex-1 mt-1.5 px-0.5">
-        <div className="flex items-center space-x-0.5 text-[8px] text-[#E68A2E]">
+      <div className="flex flex-col flex-1 mt-2 px-0.5">
+        <div className="flex items-center space-x-0.5 text-[9px] text-[#E68A2E]">
           {renderStars(product.rating || 4)}
         </div>
-        <h3 className="text-[11px] font-semibold text-gray-800 leading-tight mt-0.5 truncate">
+        <h3 className="text-[13px] font-semibold text-gray-800 leading-tight mt-1 truncate">
           {product.name}
         </h3>
         <div className="flex items-center justify-between mt-1 gap-1">
-          <span className="text-[10px] font-bold text-gray-800 truncate">{formatProductPrice(product)}</span>
+          <span className="text-[11px] font-bold text-gray-800 truncate">{formatProductPrice(product)}</span>
           {cartQuantity > 0 ? (
             <QuantityControl
               product={product}
@@ -268,8 +292,8 @@ const ProductCard = ({
 };
 
 const ProductSkeleton = () => (
-  <article aria-hidden="true" className="flex flex-col rounded-xl bg-white p-1.5 shadow-sm">
-    <div className="shimmer aspect-square w-full rounded-lg" />
+  <article aria-hidden="true" className="flex flex-col rounded-2xl border border-gray-100 bg-white p-2 shadow-sm">
+    <div className="shimmer aspect-square w-full rounded-xl" />
     <div className="mt-2 space-y-1.5 px-0.5">
       <div className="shimmer h-2 w-10 rounded" />
       <div className="shimmer h-3 w-full rounded" />
@@ -329,8 +353,8 @@ const ProductGrid = ({
     <div
       key={activeCategory}
       aria-busy={loading || loadingNext}
-      className="grid gap-2.5 pb-4"
-      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(95px, 1fr))" }}
+      className="grid gap-3 pb-4"
+      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}
     >
       {visibleProducts.map((product, index) => (
         <ProductCard
@@ -374,7 +398,7 @@ const CarouselCard = ({
         onSelect(product);
       }
     }}
-    className="w-[116px] shrink-0 mr-2.5 bg-white rounded-xl p-1.5 shadow-sm transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
+    className="w-[148px] shrink-0 mr-2.5 bg-white rounded-2xl border border-gray-100 p-2 shadow-sm transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
   >
     <div className="rounded-lg overflow-hidden aspect-[4/3] bg-gray-50">
       <img alt={product.name} loading="lazy" className="w-full h-full object-cover" src={product.image} />
@@ -409,8 +433,7 @@ const AutoCarousel = ({
   const resumeTimer = useRef(null);
   useEffect(() => () => clearTimeout(resumeTimer.current), []);
 
-  const base = [];
-  while (base.length < 8) base.push(...items);
+  const base = Array.from({ length: 8 }, (_, index) => items[index % items.length]);
   const track = [...base, ...base]; // -50% translate = seamless loop
   const duration = base.length * 8;
 
@@ -449,6 +472,142 @@ const AutoCarousel = ({
     </div>
   );
 };
+
+const FeaturedCategories = () => {
+  const [iconSlots, setIconSlots] = useState(() =>
+    shuffleCategoryIcons(allCategoryIcons)
+      .slice(0, 6)
+      .map((item) => ({ ...item, key: Math.random() }))
+  );
+
+  useEffect(() => {
+    let queue = shuffleCategoryIcons(allCategoryIcons);
+    let index = 0;
+
+    const timer = setInterval(() => {
+      setIconSlots((previous) => {
+        const displayedNames = new Set(previous.map((item) => item.name));
+        const next = [...previous];
+        const slotIndex = Math.floor(Math.random() * next.length);
+        let candidate;
+
+        for (let attempts = 0; attempts < queue.length; attempts += 1) {
+          const current = queue[index % queue.length];
+          index += 1;
+          if (!displayedNames.has(current.name) || attempts === queue.length - 1) {
+            candidate = current;
+            break;
+          }
+        }
+
+        if (index % queue.length === 0) queue = shuffleCategoryIcons(allCategoryIcons);
+        next[slotIndex] = { ...candidate, key: Math.random() };
+        return next;
+      });
+    }, 1600);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <section aria-label="Featured categories" className="grid grid-cols-3 gap-2">
+      {iconSlots.map((item) => (
+        <div
+          key={item.key}
+          className="icon-jump flex h-[92px] items-center justify-center rounded-2xl border border-gray-100 bg-white shadow-sm"
+        >
+          <img
+            src={item.src}
+            alt={item.name}
+            loading="lazy"
+            className="h-20 w-20 object-contain"
+          />
+        </div>
+      ))}
+    </section>
+  );
+};
+
+const FlashDeals = ({ products, onAdd, onSelect, cartQuantities, onUpdateQuantity, updatingCartItems }) => {
+  const [timeLeft, setTimeLeft] = useState(15 * 60);
+  useEffect(() => {
+    const t = setInterval(() => setTimeLeft((s) => (s > 0 ? s - 1 : 15 * 60)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const mm = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const ss = String(timeLeft % 60).padStart(2, "0");
+  const deals = (products || []).filter((p) => p.mrp && Number(p.mrp) > Number(p.price)).slice(0, 10);
+  const items = deals.length >= 4 ? deals : (products || []).slice(0, 10);
+  if (!items.length) return null;
+
+  return (
+    <section aria-label="Flash deals" className="fade-up rounded-[26px] border border-[#ffe1df] bg-[#fff4f3] p-2.5">
+      <div className="mb-2.5 flex items-center justify-between px-0.5">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffe2e0] text-[#f04438]">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+              <path d="M13.2 2.5 5.7 13h5l-.8 8.5L18.3 11h-5.1l1-8.5Z" />
+            </svg>
+          </span>
+          <h2 className="text-[20px] font-extrabold tracking-tight text-gray-900">Flash Deal</h2>
+          <span className="rounded-full bg-white/80 px-2 py-1 text-[10px] font-bold tabular-nums text-[#d32f2f]">
+            {mm}:{ss}
+          </span>
+        </div>
+      </div>
+      <div className="no-scrollbar -mx-0.5 flex gap-2 overflow-x-auto px-0.5 pb-0.5">
+        {items.map((p) => {
+          const off = p.mrp && Number(p.mrp) > Number(p.price)
+            ? Math.round(((Number(p.mrp) - Number(p.price)) / Number(p.mrp)) * 100)
+            : null;
+          const qty = cartQuantities[String(p.id)] || 0;
+          const updating = !!updatingCartItems[String(p.id)];
+          return (
+            <article
+              key={p.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => onSelect(p)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(p);
+                }
+              }}
+              className="w-[min(170px,42vw)] shrink-0 rounded-[18px] border border-[#ffebea] bg-white p-2 shadow-[0_2px_8px_rgba(180,50,50,0.04)] transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98]"
+            >
+              <div className="relative h-[104px] w-full overflow-hidden rounded-xl bg-white">
+                {off && (
+                  <span className="absolute right-0.5 top-0.5 z-[1] rounded-full bg-[#ff3b35] px-2 py-1 text-[9px] font-bold text-white">
+                    {off}% OFF
+                  </span>
+                )}
+                <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-2" />
+              </div>
+              <h3 className="mt-1 truncate text-[13px] font-semibold leading-tight text-gray-900">{p.name}</h3>
+              {p.unit && <p className="mt-0.5 truncate text-[11px] leading-tight text-gray-500">{p.unit}</p>}
+              <div className="mt-1.5 flex items-center justify-between gap-1">
+                <div className="min-w-0">
+                  <span className="block truncate text-[16px] font-extrabold leading-tight text-[#f04438]">{formatProductPrice({ ...p, unit: "" })}</span>
+                  {p.mrp && Number(p.mrp) > Number(p.price) && (
+                    <span className="block text-[11px] leading-tight text-gray-400 line-through">
+                      ₹{Number(p.mrp).toLocaleString("en-IN")}
+                    </span>
+                  )}
+                </div>
+                {qty > 0 ? (
+                  <QuantityControl product={p} quantity={qty} onUpdateQuantity={onUpdateQuantity} isUpdating={updating} />
+                ) : (
+                  <AddButton variant="flash" onAdd={() => onAdd(p)} />
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 const AddressField = ({ label, required, error, children }) => (
   <label className="block">
     <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-gray-600">
@@ -483,7 +642,7 @@ const GroceryApp = () => {
       wrapper: productScrollRoot,
       content,
       autoRaf: true,
-      lerp: 0.1,
+      lerp: 0.25,
     });
 
     return () => lenis.destroy();
@@ -864,14 +1023,6 @@ const GroceryApp = () => {
     }
   };
 
-  // ================= LOCATION ACTIONS =================
-  // const openSheet = () => {
-  //   setSheetView("list");
-  //   setLocError("");
-  //   setFormError("");
-  //   setFieldErrors({}); 
-  //   setShowSheet(true);
-  // };
   const closeSheet = () => {
     if (locating) return;
     setShowSheet(false);
@@ -1081,50 +1232,6 @@ const GroceryApp = () => {
     product.name.toLowerCase().includes(productSearchText.toLowerCase())
   );
 
-  const shuffleArray = (arr) => {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-
-  const pickSixUnique = () => {
-    const pool = shuffleArray(allCategoryIcons);
-    return pool.slice(0, 6).map((item) => ({ ...item, k: Math.random() }));
-  };
-
-  const [iconSlots, setIconSlots] = useState(() => pickSixUnique());
-
-  useEffect(() => {
-    let queue = shuffleArray(allCategoryIcons);
-    let idx = 0;
-
-    const timer = setInterval(() => {
-      setIconSlots((prev) => {
-        const used = new Set(prev.map((s) => s.name));
-        const next = [...prev];
-        const slotIdx = Math.floor(Math.random() * next.length);
-        // pick next icon from queue that is not currently shown, covering all icons over time
-        let candidate = null;
-        for (let tries = 0; tries < queue.length; tries += 1) {
-          const c = queue[idx % queue.length];
-          idx += 1;
-          if (!used.has(c.name) || tries === queue.length - 1) {
-            candidate = c;
-            break;
-          }
-        }
-        if (!candidate) candidate = queue[idx++ % queue.length];
-        if (idx % queue.length === 0) queue = shuffleArray(allCategoryIcons);
-        next[slotIdx] = { ...candidate, k: Math.random() };
-        return next;
-      });
-    }, 1600);
-    return () => clearInterval(timer);
-  }, []);
-
   const inputCls =
     "w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[13px] text-gray-800 outline-none focus:border-[#F7D61D] focus:ring-1 focus:ring-[#F7D61D] transition";
 
@@ -1267,7 +1374,7 @@ const GroceryApp = () => {
 
         @media (prefers-reduced-motion: reduce) {
           .fade-up, .shimmer, .heart-pop, .added-pop, .toast-in, .floaty,
-          .header-in, .eta-flip, .pin-drop, .chip-shine::after, .mic-pulse,
+          .header-in, .eta-flip, .pin-drop, .chip-shine::after, .mic-pulse, .icon-jump,
           .voice-bar, .fade-in, .list-in, .ring-pulse { animation: none !important; }
           .carousel-track { animation: none !important; }
           .carousel-mask { overflow-x: auto !important; -webkit-mask-image: none; mask-image: none; }
@@ -1278,57 +1385,47 @@ const GroceryApp = () => {
         <div className="relative w-full max-w-[auto] h-[100dvh] sm:h-[932px] max-h-screen bg-white shadow-2xl overflow-hidden flex flex-col justify-between">
 
           {/* ---------- Top Header ---------- */}
-          <header className="bg-[#F7D61D] text-black pt-4 pb-5 px-4 rounded-b-[28px] shadow-sm shrink-0 z-10">
+          <header className="relative z-10 shrink-0 rounded-b-[30px] bg-cover bg-center bg-no-repeat  px-4 pb-8 pt-3 text-black shadow-sm" style={{ backgroundImage: `url(${headerbg})` }}>
+            <span aria-hidden="true" className="pointer-events-none absolute -left-3 top-12 h-12 w-6 rotate-[-35deg] rounded-full bg-lime-600/20" />
+            <span aria-hidden="true" className="pointer-events-none absolute -right-2 top-20 h-10 w-5 rotate-[35deg] rounded-full bg-lime-700/20" />
 
-            {/* Row 1: ETA + Profile */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0 header-in" style={{ animationDelay: "0ms" }}>
-                <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[22px] text-black">moped</span>
+            <div className="relative z-[1] flex items-center justify-between gap-2">
+              <div className="header-in flex min-w-0 items-center gap-2.5" style={{ animationDelay: "0ms" }}>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5D735]">
+                  <span className="material-symbols-outlined text-[25px] text-black">location_on</span>
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] font-medium text-black/100 leading-none">Delivery in</span>
-                  <span key={eta} className="eta-flip text-[24px] font-black tracking-tight leading-none mt-1">
-                    {/* {eta}  */}
-                    {/* {travelTime} */}
-                    15
-                    Minutes
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-[12px] font-semibold leading-none text-black/75">Delivering to</span>
+                  <span key={eta} className="eta-flip mt-1 flex items-center gap-1 text-[23px] font-black leading-none tracking-tight">
+                    15 Minutes
+                    <span className="material-symbols-outlined text-[20px] text-amber-600">bolt</span>
                   </span>
                 </div>
               </div>
-              {/* <button className="header-in ring-pulse shrink-0 w-11 h-11 rounded-full
-material-symbols-outlined text-black text-[26px] leading-none
- bg-white flex items-center justify-center shadow-md
-  border-2 border-white/80 transition-transform duration-200 hover:scale-105 active:scale-90" onClick={handleCalculateDistance}>
-                Calculate
-              </button> */}
 
               <button
                 type="button"
                 onClick={() => navigate("/account")}
                 aria-label="Open profile"
-                className="header-in ring-pulse shrink-0 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-md border-2 border-white/80 transition-transform duration-200 hover:scale-105 active:scale-90"
+                className="header-in ring-pulse z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/90 shadow-sm transition-transform duration-200 hover:scale-105 active:scale-90"
                 style={{ animationDelay: "80ms" }}
               >
-                <span className="material-symbols-outlined text-black text-[26px] leading-none">person</span>
+                <span className="material-symbols-outlined text-[24px] leading-none text-black">person</span>
               </button>
             </div>
 
-            {/* Row 2: Location chip */}
-            <div className="relative">
-              <LocationChip className="!max-w-[calc(100%-7.5rem)]" />
+            <div className="relative z-[1] mt-3 mb-2">
+              <LocationChip className="!mt-0 !max-w-[calc(100%-7.5rem)] !bg-white/55 hover:!bg-white/75" />
               <img
                 src={santa}
                 alt=""
                 aria-hidden="true"
-                className="absolute right-8 -bottom-4 h-[76px] w-auto object-contain pointer-events-none select-none z-20 drop-shadow-md"
+                className="pointer-events-none absolute -bottom-4 right-8 z-20 h-[76px] w-auto select-none object-contain drop-shadow-md"
               />
             </div>
 
-
-            {/* Row 3: Search bar */}
-            <div className="header-in mt-3 relative flex items-center transition-transform duration-200 focus-within:scale-[1.015]" style={{ animationDelay: "200ms" }}>
-              <i className="fa-solid fa-magnifying-glass absolute left-3.5 text-gray-400 text-sm"></i>
+            <div className="header-in absolute -bottom-6 left-4 right-4 z-20 flex items-center transition-transform duration-200 focus-within:scale-[1.015]" style={{ animationDelay: "200ms" }}>
+              <i className="fa-solid fa-magnifying-glass absolute left-5 text-gray-500 text-base"></i>
               <input
                 ref={searchInputRef}
                 type="text"
@@ -1339,9 +1436,9 @@ material-symbols-outlined text-black text-[26px] leading-none
                     ? "Listening"
                     : searchQuery
                       ? `Search ${activeCategory === "All" ? "products" : `in ${activeCategory}`}`
-                      : "Search "
+                      : "Search for products..."
                 }
-                className="w-full h-11 pl-10 pr-20 rounded-full text-sm bg-white text-gray-800 placeholder-gray-400 placeholder:transition-opacity placeholder:duration-150 focus:outline-none shadow-md border-0"
+                className="h-12 w-full rounded-full border border-black/5 bg-white pl-12 pr-20 text-sm text-gray-800 shadow-lg placeholder:text-gray-400 placeholder:transition-opacity placeholder:duration-150 focus:outline-none"
               />
 
               {/* Clear */}
@@ -1350,7 +1447,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-11 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-700 fade-in"
+                  className="absolute right-12 flex h-7 w-7 items-center justify-center text-gray-400 hover:text-gray-700 fade-in"
                 >
                   <i className="fa-solid fa-xmark text-sm"></i>
                 </button>
@@ -1362,7 +1459,7 @@ material-symbols-outlined text-black text-[26px] leading-none
                 onClick={toggleVoiceSearch}
                 aria-label={listening ? "Stop voice search" : "Start voice search"}
                 aria-pressed={listening}
-                className={`absolute right-1.5 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 ${listening ? "bg-red-500 text-white mic-pulse" : "text-gray-500 hover:bg-gray-100"
+                className={`absolute right-2 flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 active:scale-90 ${listening ? "bg-red-500 text-white mic-pulse" : "text-gray-500 hover:bg-gray-100"
                   }`}
               >
                 {listening ? (
@@ -1377,13 +1474,12 @@ material-symbols-outlined text-black text-[26px] leading-none
               </button>
             </div>
           </header>
-          {/* <img src={Deer} alt="Deer" className="w-50 z-50 object-contain mix-blend-multiply pointer-events-none select-none" /> */}
 
 
           {/* ---------- Scrollable Content ---------- */}
           <main
             ref={setProductScrollRoot}
-            className={`min-h-0 flex-1 overflow-y-auto no-scrollbar ${apiProductsError ? "flex items-center justify-center p-4" : "px-3 py-3 pb-24"}`}
+            className={`min-h-0 flex-1 overflow-y-auto no-scrollbar ${apiProductsError ? "flex items-center justify-center p-4" : "px-4 pb-24 pt-10"}`}
           >
             {apiProductsError ? (
               <div ref={productScrollContentRef} className="flex h-full w-full items-center justify-center">
@@ -1393,87 +1489,110 @@ material-symbols-outlined text-black text-[26px] leading-none
                 />
               </div>
             ) : (
-            <div ref={productScrollContentRef} className="space-y-4">
-              <div className="relative">
-
-                <img
-                  alt="Fast and fresh grocery delivery"
-                  className="w-full object-contain mix-blend-multiply pointer-events-none select-none"
-                  src={snow}
-                />
-
-                <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
-                  <SnowControls />
+            <div ref={productScrollContentRef} className="space-y-5">
+              <section
+                className="relative  min-h-[110px] max-h-[150px] overflow-hidden rounded-[26px] bg-cover bg-center bg-no-repeat px-4 py-2.5"
+                style={{ backgroundImage: `url(${bg})` }}
+              >
+                <div className="relative z-[1] max-w-[50%]">
+                  <h1 className="text-[15px] font-extrabold leading-[1.15] tracking-tight text-[#175b18]">
+                    <span className="block">Fresh Groceries</span>
+                    <span className="block">Delivered in <span className="text-[#287d1e]">15 Minutes</span></span>
+                  </h1>
+                  
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveCategory("All");
+                      setSearchQuery("");
+                    }}
+                    className="mt-2.5 inline-flex h-6 items-center gap-1 rounded-full bg-[#0C831F] px-3 text-[10px] font-bold text-white shadow-sm transition hover:bg-[#096b19] active:scale-95"
+                  >
+                    Shop Now
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </button>
                 </div>
-              </div>
-
-              <section className="px-1">
-                {/* gap-y-2  */}
-                <div className="grid grid-cols-3 justify-items-center">
-                  {iconSlots.map((item) => (
-                    <div key={item.k} className="icon-jump flex items-center justify-center">
-                      <img src={item.src} alt={item.name} className="h-28 w-28 object-contain" loading="lazy" />
-                    </div>
-                  ))}
+                <img
+                  src={bucket}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 right-[4%] z-0 h-[100px] w-1/2 object-contain object-bottom"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-[4%] top-[23%] z-[2] flex h-[48px] w-[48px] rotate-[7deg] flex-col items-center justify-center bg-[#ffd139] text-[9px] font-black leading-[1.05] text-[#172554] shadow-md ring-2 ring-white"
+                  style={{ clipPath: "polygon(50% 0%, 62% 9%, 78% 3%, 85% 18%, 100% 25%, 93% 42%, 100% 56%, 87% 68%, 91% 84%, 72% 87%, 60% 100%, 46% 92%, 29% 99%, 22% 84%, 5% 80%, 10% 62%, 0% 50%, 10% 38%, 5% 20%, 23% 17%, 33% 4%)" }}
+                >
+                  <span>Best</span>
+                  <span>Prices</span>
                 </div>
               </section>
 
+              <FeaturedCategories />
 
-              {/* Category Tabs (Top Navigation) */}
-              <nav className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                {categories.map((cat) => {
-                  const isActive = activeCategory === cat;
-                  const imgSrc = categoryImages[cat];
-
-                  return (
-                    <button
-                      key={cat}
-                      onClick={(e) => {
-                        const btn = e.currentTarget;
-                        setActiveCategory(cat);
-                        setSearchQuery("");
-                        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-                      }}
-                      aria-label={cat}
-                      className={`group flex-shrink-0 flex items-center justify-center rounded-xl transition-all duration-200 active:scale-95 `}
-                    >
-                      {/* ${isActive
-                        ? "bg-[#F7D61D] shadow-sm p-1.5"
-                        : "bg-white hover:bg-gray-50 p-1.5"
-                      } */}
-                      {imgSrc ? (
-                        <img
-                          src={imgSrc}
-                          alt={cat}
-                          className={`h-28 w-28 object-contain transition-transform duration-300 ${isActive ? "scale-120" : ""}`}
-                        />
-                      ) : (
-                        <span className={`px-3 py-2 text-[13px] font-bold ${isActive ? "text-black" : "text-gray-600"}`}>
-                          {cat}
+              <section aria-label="Shop by category">
+                <div className="mb-2 flex items-center justify-between px-0.5">
+                  <h2 className="text-[15px] font-extrabold tracking-tight text-gray-900">Shop by category</h2>
+                </div>
+                <nav className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                  {[{ name: "All", image: null }, ...HOME_CATEGORY_TILES].map((category) => {
+                    const isActive = activeCategory === category.name;
+                    return (
+                      <button
+                        key={category.name}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={(event) => {
+                          setActiveCategory(category.name);
+                          setSearchQuery("");
+                          event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                        }}
+                        className={`flex w-[88px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border px-2 py-2 transition-all active:scale-95 ${
+                          isActive
+                            ? "border-[#0C831F]  shadow-sm"
+                            : "border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="flex h-16 w-16 items-center justify-center">
+                          {category.image ? (
+                            <img src={category.image} alt="" loading="lazy" className="h-full w-full object-contain" />
+                          ) : (
+                            <span className="material-symbols-outlined text-[42px] text-[#0C831F]">apps</span>
+                          )}
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-              
+                        <span className="w-full truncate text-center text-[10px] font-bold text-gray-700">
+                          {category.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </section>
 
-
-
+              {!searchQuery && categoryProducts.length > 0 && (
+                <FlashDeals
+                  products={categoryProducts}
+                  onAdd={handleAddToCart}
+                  onSelect={setSelectedProduct}
+                  cartQuantities={cartQuantities}
+                  onUpdateQuantity={handleUpdateCartQuantity}
+                  updatingCartItems={updatingCartItems}
+                />
+              )}
 
               {/* Products Section */}
               <section className="pt-1 overflow-x-hidden"> 
-                {activeCategory !== "All" && !searchQuery && categoryProducts.length > 0 && (
+                {!searchQuery && categoryProducts.length > 0 && (
                   <div key={`carousel-${activeCategory}`} className="mb-4 fade-up">
-                    <div className="flex items-center justify-between mb-1.5 px-1">
-                      <h2 className="flex items-center gap-2 text-[14px] font-extrabold text-gray-900 tracking-tight">
+                    <div className="mb-2 flex items-center justify-between px-1">
+                      <h2 className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight text-gray-900">
                         <span className="relative flex h-2 w-2">
                           <span className="absolute inline-flex h-full w-full rounded-full bg-[#F7D61D] opacity-75 animate-ping"></span>
                           <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7D61D]"></span>
                         </span>
-                        Popular in {activeCategory}
+                        {activeCategory === "All" ? "Quick add" : `Popular in ${activeCategory}`}
                       </h2>
-                      <span className="text-[10px] text-gray-400 font-medium">Hold to pause</span>
+                      <span className="text-[10px] font-medium text-gray-400">Hold to pause</span>
                     </div>
 
                     <AutoCarousel
@@ -1485,22 +1604,12 @@ material-symbols-outlined text-black text-[26px] leading-none
                       updatingCartItems={updatingCartItems}
                     />
 
-                    {/* Deer Slide + Jump Container */}
-                    <div className="w-full overflow-hidden pt-5">
-                      <div className="inline-block animate-deer-slide">
-                        <img
-                          alt="Fast and fresh grocery delivery"
-                          className="w-54 object-contain mix-blend-multiply pointer-events-none select-none animate-deer-jump"
-                          src={Deer}
-                        />
-                      </div>
-                    </div>
                   </div>
                 )}
 
 
-                <div className="flex items-baseline justify-between mb-3 px-1">
-                  <h2 className="text-[16px] font-extrabold text-gray-900 tracking-tight">
+                <div className="mb-3 flex items-baseline justify-between px-1">
+                  <h2 className="text-[17px] font-extrabold tracking-tight text-gray-900">
                     {activeCategory === "All" ? "All Products" : activeCategory}
                   </h2>
                   <span className="text-[11px] text-gray-500 font-medium">
@@ -1511,8 +1620,8 @@ material-symbols-outlined text-black text-[26px] leading-none
                 {currentProducts.length === 0 && apiProductsLoading ? (
                   <div
                     aria-busy="true"
-                    className="grid gap-2.5 pb-4"
-                    style={{ gridTemplateColumns: "repeat(auto-fill, minmax(95px, 1fr))" }}
+                    className="grid gap-3 pb-4"
+                    style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}
                   >
                     {Array.from({ length: 12 }, (_, index) => (
                       <ProductSkeleton key={`loading-skeleton-${index}`} />

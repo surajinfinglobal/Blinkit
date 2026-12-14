@@ -8,12 +8,12 @@ import {getMyOrdersAPI,cancelOrderAPI} from "../services/orderplaceService.js"
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
 import NoOrder from '../assets/Blinkit _No_ Orders.png'
 import Basket from '../assets/basket.png'
+import headerbg from '../assets/headerbg.webp';
 import { addToCart, updateCartQuantity } from '../services/cartService';
 import socket, { connectSocket } from '../socket.js';
 
 /* ================= CONFIG ================= */
 
-// Apne real support details yahan daal dena
 const SUPPORT = {
   phone: '+911234567890',
   email: 'support@example.com',
@@ -1381,12 +1381,12 @@ export default function MyOrders() {
         }
       `}</style>
 
-      {/* Home/Cart jaisa shell: fixed height, sirf <main> scroll hota hai */}
+     
       <div className="flex min-h-screen items-start justify-center bg-gray-100 text-[#1a1c1b] antialiased">
         <div className="relative flex h-[100dvh] max-h-screen w-full max-w-[auto] flex-col overflow-hidden bg-[#F5F7FA] shadow-2xl sm:h-[932px]">
 
           {/* ================= HEADER ================= */}
-          <header className="header-in relative z-30 shrink-0 bg-[#F5F7FA]/90 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+          <header className="header-in relative z-30 shrink-0 rounded-b-3xl   shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl"style={{ backgroundImage: `url(${headerbg})` }}>
             <div className="flex h-16 items-center justify-between gap-2 px-4">
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <button

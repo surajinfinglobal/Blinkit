@@ -7,6 +7,7 @@ import PulseSplash from '../components/PulseSplash.jsx';
 import Wishlist from '../assets/Blinkit_ Wishlist _Empty .png'
 import { SERVER_ERROR_IMAGE_URL } from '../services/assetService.js'
 import { getOrderPricingConfig } from '../services/orderplaceService.js'
+import headerbg from '../assets/headerbg.webp';
 
 import {
   clearFavoritesAPI,
@@ -356,7 +357,7 @@ const FavouriteScreen = () => {
           <div className="flex flex-col w-full">
 
             {/* ================= Brand Banner ================= */}
-            <div className="w-full bg-[#F7D61D] text-black px-4 pt-4 pb-4 rounded-b-3xl shadow-sm overflow-hidden sticky top-0 z-30 header-in">
+            <div className="w-full  text-black px-4 pt-4 pb-4 rounded-b-3xl shadow-sm overflow-hidden sticky top-0 z-30 header-in" style={{ backgroundImage: `url(${headerbg})` }}>
               <div className="absolute -right-6 -bottom-8 w-28 h-28 bg-black/5 rounded-full blur-xl pointer-events-none"></div>
               <div className="relative z-10 flex items-center justify-between">
                 <div>

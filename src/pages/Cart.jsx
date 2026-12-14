@@ -5,6 +5,7 @@ import LocationChip from '../components/LocationChip.jsx';
 import PulseSplash from '../components/PulseSplash.jsx';
 import EmptyCart from '../assets/Blinkit _Empty _Cart.png'
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
+import headerbg from '../assets/headerbg.webp';
 
 import FreeDeliveryProgress from '../components/FreeDeliveryProgress.jsx';
 import {
@@ -592,7 +593,7 @@ const CartScreen = () => {
         <div className="relative w-full max-w-[auto] h-[100dvh] sm:h-[932px] max-h-screen bg-[#F5F7FA] shadow-2xl overflow-hidden flex flex-col">
 
           {/* ---------- Sticky Header ---------- */}
-          <header className="banner-in shrink-0 relative z-30 bg-[#F7D61D] text-black px-4 pt-4 pb-4 rounded-b-[28px] shadow-md">
+          <header className="banner-in shrink-0 relative z-30 text-black px-4 pt-4 pb-4 rounded-b-[28px] shadow-md" style={{ backgroundImage: `url(${headerbg})` }}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <button

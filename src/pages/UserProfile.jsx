@@ -4,8 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { getMyOrdersAPI } from "../services/orderplaceService.js";
 import { getUserProfile } from '../services/api';
 import { getAddressesAPI } from '../services/addressService.js';
+import { getFavoritesAPI } from '../services/favoriteService.js';
 import { disconnectSocket } from '../socket.js';
 import ServerErrorImage from '../components/ServerErrorImage.jsx'
+import Basket from '../assets/basket.png';
 
 /* ================= CONFIG / DUMMY DATA ================= */
 
@@ -98,6 +100,7 @@ const menuItems = [
     id: 'orders',
     label: 'My Orders',
     hint: 'Track & view past orders',
+    tone: 'bg-[#e7f5df] text-[#155e2e]',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M19 6h-3V5a4 4 0 0 0-8 0v1H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-9-1a2 2 0 0 1 4 0v1h-4V5zm9 15H5V8h3v2a1 1 0 0 0 2 0V8h4v2a1 1 0 0 0 2 0V8h3v12z" />
@@ -108,6 +111,7 @@ const menuItems = [
     id: 'favourites',
     label: 'Favourites',
     hint: 'Your saved products',
+    tone: 'bg-[#ffe4e6] text-[#e11d48]',
     path: '/wishlist',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
@@ -119,6 +123,7 @@ const menuItems = [
     id: 'cart',
     label: 'My Cart',
     hint: 'Items ready to checkout',
+    tone: 'bg-[#fff1c8] text-[#f59e0b]',
     path: '/cart',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
@@ -130,6 +135,7 @@ const menuItems = [
     id: 'settings',
     label: 'Settings',
     hint: 'Notifications & language',
+    tone: 'bg-[#f0e8ff] text-[#7439c6]',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54A.484.484 0 0 0 13.92 2h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.73 8.47c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
@@ -138,8 +144,9 @@ const menuItems = [
   },
   {
     id: 'rate-us',
-    label: 'Rate us',
+    label: 'Rate Us',
     hint: 'Tell us how we did',
+    tone: 'bg-[#e7f5df] text-[#14532d]',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
@@ -150,6 +157,7 @@ const menuItems = [
     id: 'refer',
     label: 'Refer a Friend',
     hint: 'Share your code, earn rewards',
+    tone: 'bg-[#dff5ff] text-[#0585d1]',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
@@ -160,22 +168,10 @@ const menuItems = [
     id: 'help',
     label: 'Help',
     hint: 'FAQs & contact support',
+    tone: 'bg-[#f1e7ff] text-[#7439c6]',
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'logout',
-    label: 'Log Out',
-    hint: 'Sign out of your account',
-    danger: true,
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-        <polyline points="16 17 21 12 16 7" />
-        <line x1="21" y1="12" x2="9" y2="12" />
       </svg>
     ),
   },
@@ -185,7 +181,7 @@ const menuItems = [
 
 function ProfileAvatar() {
   return (
-    <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#dbeef8] shadow-md">
+    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#dbeef8] shadow-md sm:h-32 sm:w-32">
       <svg className="h-full w-full" fill="none" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
         <rect width="88" height="88" fill="#dbeef8" />
         <rect x="36" y="47" width="16" height="15" fill="#f4b58c" />
@@ -200,7 +196,7 @@ function ProfileAvatar() {
   );
 }
 
-/* Bottom sheet – portal use kiya hai taaki BottomNav ke upar dikhe */
+/* Bottom sheet – rendered in a portal above the page */
 function Sheet({ title, onClose, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -682,6 +678,7 @@ export default function UserProfile() {
   const navigate = useNavigate();
   const [user, setUser] = useState(loadUser());
   const [ordersCount, setOrdersCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(null);
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [loadingStats, setLoadingStats] = useState(true);
   const [statsError, setStatsError] = useState('');
@@ -739,6 +736,22 @@ export default function UserProfile() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+
+    getFavoritesAPI()
+      .then((favoriteIds) => {
+        if (active) setWishlistCount(Array.isArray(favoriteIds) ? favoriteIds.length : 0);
+      })
+      .catch((error) => {
+        console.error('Profile favourites count error:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const closeSheet = useCallback(() => setSheet(null), []);
 
   const showToast = useCallback((msg) => {
@@ -776,109 +789,183 @@ export default function UserProfile() {
       navigate(item.path);
       return;
     }
-    if (item.id === 'logout') {
-      setShowLogoutModal(true);
-      return;
-    }
     setSheet(item.id);
   };
 
   return (
-    <div className="relative min-h-screen bg-gray-50 pb-24">
-      {/* ================= Profile header ================= */}
-      <header className="relative flex flex-col items-center rounded-b-[32px] bg-gradient-to-b from-[#F7D61D] to-[#F7D61D] px-5 pb-14 pt-8 text-black header-in">
-        <button
-          type="button"
-          aria-label="Edit profile"
-          onClick={() => setSheet('edit')}
-          className="absolute right-5 top-5 rounded-full p-2 transition hover:bg-white/20 active:scale-90"
-        >
-          <svg className="h-6 w-6 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    <div className="relative min-h-screen bg-[#f7f8fa] pb-8">
+      <header className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-[#dff58e] via-[#fff9a8] to-[#f6e477] text-[#172033] header-in">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[#b9e35f]/50 blur-2xl" />
+          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#fff07a]/60 blur-2xl" />
+          <svg className="absolute -left-2 top-7 h-24 w-24 text-[#71ad2c]/60 sm:h-32 sm:w-32" viewBox="0 0 120 120" fill="none">
+            <path d="M7 79C11 44 31 18 69 8C67 48 45 76 7 79Z" fill="currentColor" />
+            <path d="M10 80 61 19" stroke="#4b8c2c" strokeWidth="3" />
+            <path d="M32 106C35 80 53 60 83 52C81 83 62 103 32 106Z" fill="currentColor" />
+            <path d="m35 106 42-46" stroke="#4b8c2c" strokeWidth="3" />
           </svg>
-        </button>
-
-        <div className="relative avatar-pop">
-          <ProfileAvatar />
-          <button
-            type="button"
-            onClick={() => setSheet('edit')}
-            aria-label="Change profile details"
-            className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-black text-white shadow transition active:scale-90"
-          >
-            <svg className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-            </svg>
-          </button>
+          <svg className="absolute -right-1 bottom-0 h-28 w-28 rotate-12 text-[#78b832]/60 sm:h-36 sm:w-36" viewBox="0 0 120 120" fill="none">
+            <path d="M7 79C11 44 31 18 69 8C67 48 45 76 7 79Z" fill="currentColor" />
+            <path d="M10 80 61 19" stroke="#4b8c2c" strokeWidth="3" />
+            <path d="M32 106C35 80 53 60 83 52C81 83 62 103 32 106Z" fill="currentColor" />
+            <path d="m35 106 42-46" stroke="#4b8c2c" strokeWidth="3" />
+          </svg>
         </div>
 
-        <h1 className="mt-3 text-lg font-bold tracking-wide">{user.name}</h1>
-        <p className="mt-1 text-xs text-black/80">{user.email}</p>
-        {user.phone && <p className="mt-0.5 text-xs text-black/70">+91 {user.phone}</p>}
+        <div className="relative mx-auto flex min-h-[150px] w-full max-w-3xl items-center gap-4 px-5 pb-8 pt-14 sm:min-h-[220px] sm:gap-7 sm:px-10 sm:pt-8">
+          <div className="relative avatar-pop">
+            <ProfileAvatar />
+            <button
+              type="button"
+              onClick={() => setSheet('edit')}
+              aria-label="Change profile details"
+              className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#172033] text-white shadow transition active:scale-90"
+            >
+              <svg className="h-4 w-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </button>
+          </div>
+
+          <div aria-hidden="true" className="h-20 w-px shrink-0 bg-[#334155]/40 sm:h-24" />
+
+          <div className="min-w-0 flex-1 pr-10">
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate text-[22px] font-extrabold tracking-tight sm:text-[30px]">{user.name}</h1>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0c831f] text-white sm:h-7 sm:w-7">
+                <svg className="h-4 w-4 fill-none stroke-current sm:h-[18px] sm:w-[18px]" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-label="Verified profile">
+                  <path d="m5 12 4.5 4.5L19 7" />
+                </svg>
+              </span>
+            </div>
+            <p className="mt-2 flex min-w-0 items-center gap-2 text-[12px] text-[#273449] sm:text-[16px]">
+              <svg className="h-5 w-5 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+              <span className="truncate">{user.email}</span>
+            </p>
+            {user.phone && (
+              <p className="mt-1.5 flex min-w-0 items-center gap-2 text-[12px] text-[#273449] sm:text-[16px]">
+                <svg className="h-5 w-5 shrink-0 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z" />
+                </svg>
+                <span className="truncate">+91 {user.phone}</span>
+              </p>
+            )}
+          </div>
+        </div>
       </header>
 
-      {/* ================= Quick stats (header par overlap) ================= */}
-      <div className="relative z-10 mx-auto -mt-8 w-full max-w-2xl px-4">
-        <div className="grid grid-cols-2 divide-x divide-gray-100 rounded-2xl border border-gray-100 bg-white py-3 shadow-md fade-up" style={{ animationDelay: '120ms' }}>
-          <button type="button" onClick={() => setSheet('orders')} className="flex flex-col items-center transition active:scale-95">
-            <span className="text-[18px] font-extrabold text-gray-900">{loadingStats ? '—' : ordersCount}</span>
-            <span className="text-[11px] text-gray-400">Orders</span>
+      <div className="relative z-10 mx-auto -mt-6 w-full max-w-3xl px-4 sm:px-6">
+        <div className="grid grid-cols-3 divide-x divide-[#e7eaf0] rounded-[26px] border border-[#edf0f5] bg-white px-1 py-3 shadow-[0_8px_24px_rgba(24,39,75,0.08)] fade-up sm:px-4 sm:py-4" style={{ animationDelay: '120ms' }}>
+          <button type="button" onClick={() => setSheet('orders')} className="flex flex-col items-center justify-center gap-1 px-1 text-center transition active:scale-95 min-[480px]:flex-row min-[480px]:gap-2.5 min-[480px]:text-left">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7f5df] text-[#155e2e] sm:h-12 sm:w-12">
+              <svg className="h-6 w-6 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 8h14l1 13H4L5 8Z" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[17px] font-extrabold leading-5 text-[#172033] sm:text-[20px]">{loadingStats ? '—' : ordersCount}</span>
+              <span className="block text-[10px] leading-4 text-[#687184] sm:text-[13px]">Total Orders</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => navigate('/wishlist')} className="flex flex-col items-center justify-center gap-1 px-1 text-center transition active:scale-95 min-[480px]:flex-row min-[480px]:gap-2.5 min-[480px]:text-left">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ffe4e6] text-[#ef233c] sm:h-12 sm:w-12">
+              <svg className="h-6 w-6 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" />
+              </svg>
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[17px] font-extrabold leading-5 text-[#172033] sm:text-[20px]">{wishlistCount === null ? '—' : wishlistCount}</span>
+              <span className="block text-[10px] leading-4 text-[#687184] sm:text-[13px]">Wishlist Items</span>
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setSheet('addresses')}
             disabled={loadingStats}
-            className="flex flex-col items-center transition active:scale-95 disabled:cursor-wait"
             aria-label={`Show ${savedAddresses.length} saved addresses`}
+            className="flex flex-col items-center justify-center gap-1 px-1 text-center transition active:scale-95 disabled:cursor-wait min-[480px]:flex-row min-[480px]:gap-2.5 min-[480px]:text-left"
           >
-            <span className="text-[18px] font-extrabold text-gray-900">{loadingStats ? '—' : savedAddresses.length}</span>
-            <span className="text-[11px] text-gray-400">Saved addresses</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e0f2fe] text-[#0284c7] sm:h-12 sm:w-12">
+              <svg className="h-6 w-6 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[17px] font-extrabold leading-5 text-[#172033] sm:text-[20px]">{loadingStats ? '—' : savedAddresses.length}</span>
+              <span className="block text-[10px] leading-4 text-[#687184] sm:text-[13px]">Saved Addresses</span>
+            </span>
           </button>
         </div>
       </div>
 
-      {/* ================= Profile menu ================= */}
       {statsError ? (
-        <div className="mx-auto flex w-full max-w-2xl justify-center px-4 py-10">
+        <div className="mx-auto flex w-full max-w-3xl justify-center px-4 py-10">
           <ServerErrorImage
             alt="Server Error"
             className="h-auto w-full max-w-[420px] mix-blend-multiply"
           />
         </div>
-
       ) : (
-        <main className="mx-auto w-full max-w-2xl px-4 pb-6 pt-4">
-          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <ul className="divide-y divide-gray-100">
+        <main className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-24 pt-4 sm:space-y-5 sm:px-6 sm:pt-5">
+          <section className="relative flex min-h-[112px] items-center overflow-hidden rounded-[26px] bg-gradient-to-r from-[#d7ed61] via-[#d4eb4b] to-[#b9df3e] px-4 py-3 shadow-sm sm:min-h-[128px] sm:px-6">
+            <div className="pointer-events-none absolute -right-6 -top-10 h-40 w-40 rounded-full bg-white/20 blur-2xl" />
+            <img
+              src={Basket}
+              alt=""
+              aria-hidden="true"
+              className="relative z-10 h-[92px] w-[96px] shrink-0 object-contain sm:h-[112px] sm:w-[120px]"
+            />
+            <div className="relative z-10 min-w-0 flex-1 pl-2 sm:pl-4">
+              <p className="text-[17px] font-extrabold leading-tight text-[#155e2e] sm:text-[23px]">
+                Fresh picks, delivered fast
+              </p>
+              <p className="mt-1 text-[10px] font-medium text-[#245b2d] sm:text-[14px]">
+                Everyday groceries, just a tap away
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/home')}
+              className="relative z-10 flex shrink-0 items-center gap-1 rounded-full bg-[#087c27] px-3 py-2 text-[10px] font-bold text-white shadow-sm transition active:scale-95 sm:gap-2 sm:px-5 sm:py-3 sm:text-[14px]"
+            >
+              Shop
+              <svg className="h-4 w-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+          </section>
+
+          <section className="overflow-hidden rounded-[26px] border border-[#edf0f5] bg-white shadow-[0_8px_24px_rgba(24,39,75,0.06)]">
+            <ul className="divide-y divide-[#edf0f5]">
               {menuItems.map((item, i) => (
                 <li key={item.id} className="fade-up" style={{ animationDelay: `${180 + i * 55}ms` }}>
                   <button
                     type="button"
                     onClick={() => handleMenuClick(item)}
-                    className="group flex w-full items-center px-4 py-3.5 text-left transition-colors hover:bg-gray-50 active:bg-gray-100"
+                    className="group flex min-h-[76px] w-full items-center px-4 py-3 text-left transition-colors hover:bg-[#fbfcfd] active:bg-gray-100 sm:min-h-[80px] sm:px-6"
                   >
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-active:scale-95 ${item.danger ? 'bg-red-50 text-red-500' : 'bg-[#FFF6D6] text-[#D9A400]'
-                        }`}
-                    >
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 group-active:scale-95 ${item.tone}`}>
                       {item.icon}
                     </span>
-
-                    <span className="ml-3 flex-1">
-                      <span className={`block text-sm font-semibold ${item.danger ? 'text-red-500' : 'text-gray-800'}`}>
+                    <span className="ml-3.5 min-w-0 flex-1 sm:ml-5">
+                      <span className="block text-[14px] font-bold leading-5 text-[#202638] sm:text-[17px]">
                         {item.label}
                       </span>
-                      <span className="block text-[11px] text-gray-400">{item.hint}</span>
+                      <span className="mt-0.5 block text-[11px] leading-4 text-[#687184] sm:text-[14px]">
+                        {item.hint}
+                      </span>
                     </span>
-
                     <svg
-                      className="h-4 w-4 text-gray-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-gray-500"
-                      fill="none"
-                      stroke="currentColor"
+                      className="h-5 w-5 shrink-0 fill-none stroke-[#202638] transition-transform duration-200 group-hover:translate-x-1"
                       strokeWidth="2"
                       viewBox="0 0 24 24"
+                      aria-hidden="true"
                     >
                       <path d="m9 18 6-6-6-6" />
                     </svg>
@@ -888,11 +975,19 @@ export default function UserProfile() {
             </ul>
           </section>
 
-          <p className="mt-5 text-center text-xs text-gray-400">Design and Development by Suraj</p>
+          <button
+            type="button"
+            onClick={() => setShowLogoutModal(true)}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#e7eaf4] bg-white text-[14px] font-bold text-[#ef233c] shadow-[0_2px_8px_rgba(24,39,75,0.04)] transition active:scale-[0.99] sm:h-14 sm:text-[17px]"
+          >
+            <svg className="h-6 w-6 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 17l5-5-5-5m5 5H3" />
+              <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+            </svg>
+            Log Out
+          </button>
         </main>
-      )
-      }
-
+      )}
 
       {/* ================= Sheets ================= */}
       {sheet === 'orders' && <OrdersSheet orders={orders} onClose={closeSheet} onHelp={() => setSheet('help')} />}
@@ -948,7 +1043,7 @@ export default function UserProfile() {
       {/* ================= Toast ================= */}
       {toast &&
         createPortal(
-          <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[10000] flex justify-center px-4">
+          <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[10000] flex justify-center px-4">
             <div className="toast-in rounded-full bg-gray-900 px-5 py-2.5 text-[12px] font-medium text-white shadow-lg">
               {toast}
             </div>
