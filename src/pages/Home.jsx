@@ -1417,7 +1417,7 @@ const GroceryApp = () => {
             <div className="relative z-[1] mt-3 mb-2">
               <LocationChip className="!mt-0 !max-w-[calc(100%-7.5rem)] !bg-white/55 hover:!bg-white/75" />
               <img
-                src={santa}
+                src={man}
                 alt=""
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-4 right-8 z-20 h-[76px] w-auto select-none object-contain drop-shadow-md"
@@ -1497,7 +1497,7 @@ const GroceryApp = () => {
                 <div className="relative z-[1] max-w-[50%]">
                   <h1 className="text-[15px] font-extrabold leading-[1.15] tracking-tight text-[#175b18]">
                     <span className="block">Fresh Groceries</span>
-                    <span className="block">Delivered in <span className="text-[#287d1e]">15 Minutes</span></span>
+                    <span className="block">Delivered in <span className="text-[#287d1e]">10 Minutes</span></span>
                   </h1>
                   
                   <button

@@ -10,6 +10,7 @@ import { ToastProvider, useToast } from "./components/Toast";
 
 import Overview from "./sections/Overview";
 import OrdersSection from "./sections/OrdersSection";
+import HelpSection from "./sections/HelpSection";
 import CustomersSection from "./sections/CustomersSection";
 import FleetSection from "./sections/FleetSection";
 import InfoSection from "./sections/InfoSection";
@@ -65,6 +66,8 @@ function AdminShell({ admin, onLogout }) {
         return <Overview data={data} telemetry={telemetry} externalQuery={globalQuery} onAddRider={openDrawer} onReviewKyc={() => go("fleet")} />;
       case "orders":
         return <OrdersSection standalone data={data} telemetry={telemetry} externalQuery={globalQuery} />;
+      case "help":
+        return <HelpSection />;
       case "customers":
         return <CustomersSection standalone data={data} />;
       case "fleet":

@@ -16,3 +16,20 @@ export async function getAllOrders() {
     throw error;
   }
 }
+
+export async function getAllhelp(){
+     try {
+    const response = await fetch(`${API_BASE_URL}/admin/help`, {
+      headers: getAdminAuthHeaders(),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to fetch Help');
+    }
+    return data.Help || [];
+  } catch (error) {
+    console.error('Get all Help error:', error);
+    throw error;
+  }
+}
+

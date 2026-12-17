@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
+const Help = require("../models/Help");
 const Rider = require("../models/Rider");
 const express = require("express");
 
@@ -35,7 +36,27 @@ const getAllOrders = async (req, res) => {
   }
 };
 
+const getAllhelp = async (req, res) => {
+    try {
+    const helpRequests = await Help.find()
+      .sort({ createdAt: -1 })
+      .populate("userId", "name phone");
+
+    return res.status(200).json({
+      success: true,
+      Help: helpRequests,
+    });
+  } catch (error) {
+    console.error("Get all admin Help error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Help fetch nahi ho sake",
+    });
+  }
+}
+
 router.get("/orders", protectAdmin, getAllOrders);
+router.get("/help", protectAdmin, getAllhelp);
 
 // GET: Active riders jo available hain
 router.get(

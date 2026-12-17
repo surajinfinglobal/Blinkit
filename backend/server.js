@@ -8,6 +8,7 @@ const addressRoutes = require('./routes/address');
 const authRoutes = require(path.join(__dirname, 'routes', 'authRoutes'))
 const adminOrderRoutes = require("./routes/adminOrderRoutes");
 const favoriteRoutes = require('./routes/favorites');
+const helpRoutes = require('./routes/helpRoutes');
 const http = require("http");
 const { Server } = require("socket.io");
 const jwt = require('jsonwebtoken');
@@ -44,9 +45,8 @@ app.use("/api", require("./routes/orderRoutes"));
 app.use("/api/riders", require("./routes/riderRoutes"));
 app.use("/api/admin", adminOrderRoutes);
 app.use('/api', favoriteRoutes);
-
 app.use('/api/auth', authRoutes)
-
+app.use('/api', helpRoutes);
 io.on("connection", (socket) => {
   console.log("A user connected: " + socket.id);
 

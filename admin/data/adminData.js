@@ -1,6 +1,7 @@
 export const NAV_ITEMS = [
   { id: "Overview", label: "Overview", icon: "hub" },
   { id: "orders", label: "Orders", icon: "shopping_bag" },
+  { id: "help", label: "Help Requests", icon: "support_agent" },
   { id: "customers", label: "Customers", icon: "group" },
   { id: "fleet", label: "Riders", icon: "electric_moped" },
   { id: "settings", label: "Settings", icon: "tune" },

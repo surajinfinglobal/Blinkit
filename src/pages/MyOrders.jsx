@@ -11,6 +11,7 @@ import Basket from '../assets/basket.png'
 import headerbg from '../assets/headerbg.webp';
 import { addToCart, updateCartQuantity } from '../services/cartService';
 import socket, { connectSocket } from '../socket.js';
+import {SendRaisehelp} from '../services/helpService.js'
 
 /* ================= CONFIG ================= */
 
@@ -975,6 +976,21 @@ const HelpSheet = ({ order, onSubmit, onClose }) => {
   );
 };
 
+const HandleRaisehelp = async (orderId, issue) => {
+    const helpayload = {
+        orderId: orderId,
+        issue: issue,
+    };
+    try{
+      await SendRaisehelp(helpayload);
+    }catch(err){
+      console.error('Error raising help request:', err);
+      throw err; // Rethrow the error to be handled by the caller
+    }
+
+
+};
+
 const ConfirmCancel = ({ order, onConfirm, onClose ,loading}) =>
   createPortal(
     <div
@@ -1631,9 +1647,10 @@ export default function MyOrders() {
           order={sheetOrder}
           onClose={closeSheet}
           onSubmit={(issue) => {
+            HandleRaisehelp(sheetOrder.id,issue);
             updateOrder(sheetOrder.id, { helpRequest: { issue, at: Date.now() } });
             closeSheet();
-            showToast(`Request raised for #${sheetOrder.id}. Hum jaldi contact karenge`);
+            showToast(`Request raised for #${sheetOrder.id}. we will get back to you soon.`);
           }}
         />
       )}
