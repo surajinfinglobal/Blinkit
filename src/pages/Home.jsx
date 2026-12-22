@@ -13,7 +13,7 @@ import NoProduct from '../assets/Blinkit_No_Results.png'
 import { useNavigate } from "react-router-dom";
 import LocationChip from '../components/LocationChip.jsx';
 import { categories } from '../services/homeData.js';
-
+// import SplitFlapText from '../components/SplitFlapText';
 import Lenis from 'lenis';
 
 import { searchProducts } from '../services/productApi.js';
@@ -1530,45 +1530,62 @@ const GroceryApp = () => {
 
               <FeaturedCategories />
 
-              <section aria-label="Shop by category">
-                <div className="mb-2 flex items-center justify-between px-0.5">
-                  <h2 className="text-[15px] font-extrabold tracking-tight text-gray-900">Shop by category</h2>
-                </div>
-                <nav className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-                  {[{ name: "All", image: null }, ...HOME_CATEGORY_TILES].map((category) => {
-                    const isActive = activeCategory === category.name;
-                    return (
-                      <button
-                        key={category.name}
-                        type="button"
-                        aria-pressed={isActive}
-                        onClick={(event) => {
-                          setActiveCategory(category.name);
-                          setSearchQuery("");
-                          event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-                        }}
-                        className={`flex w-[88px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border px-2 py-2 transition-all active:scale-95 ${
-                          isActive
-                            ? "border-[#0C831F]  shadow-sm"
-                            : "border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        <span className="flex h-16 w-16 items-center justify-center">
-                          {category.image ? (
-                            <img src={category.image} alt="" loading="lazy" className="h-full w-full object-contain" />
-                          ) : (
-                            <span className="material-symbols-outlined text-[42px] text-[#0C831F]">apps</span>
-                          )}
-                        </span>
-                        <span className="w-full truncate text-center text-[10px] font-bold text-gray-700">
-                          {category.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </section>
-
+                <section aria-label="Shop by category">
+                  <div className="mb-2 flex items-center justify-between px-0.5">
+                    <h2 className="text-[15px] font-extrabold tracking-tight text-gray-900">Shop by category</h2>
+                  </div>
+                  <nav className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                    {[{ name: "All", image: null }, ...HOME_CATEGORY_TILES].map((category) => {
+                      const isActive = activeCategory === category.name;
+                      return (
+                        <button
+                          key={category.name}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={(event) => {
+                            setActiveCategory(category.name);
+                            setSearchQuery("");
+                            event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                          }}
+                          className={`flex w-[88px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border px-2 py-2 transition-all active:scale-95 ${
+                            isActive
+                              ? "border-[#0C831F]  shadow-sm"
+                              : "border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50"
+                          }`}
+                        >
+                          <span className="flex h-16 w-16 items-center justify-center">
+                            {category.image ? (
+                              <img src={category.image} alt="" loading="lazy" className="h-full w-full object-contain" />
+                            ) : (
+                              <span className="material-symbols-outlined text-[42px] text-[#0C831F]">apps</span>
+                            )}
+                          </span>
+                          <span className="w-full truncate text-center text-[10px] font-bold text-gray-700">
+                            {category.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </section>
+                      {/* <SplitFlapText
+                      flipDuration={0.12}
+                      stagger={0.06}
+                      cycleDelay={2400}
+                      charset="alphanumeric"
+                      flipsPerChar={8}
+                      order="left"
+                      align="left"
+                      tileStyle="board"
+                      glare={0}
+                      depth={0.5}
+                      tileRadius={8}
+                      gap={6}
+                      fontSize={52}
+                      loop
+                      padTo={12}
+                      intro
+                    /> */}
               {!searchQuery && categoryProducts.length > 0 && (
                 <FlashDeals
                   products={categoryProducts}

@@ -57,6 +57,107 @@ html.app-dark-theme #root {
   color: #f3f4f6;
 }
 
+html.app-dark-theme .user-profile-page {
+  background-color: #111827 !important;
+  color: #f3f4f6;
+}
+
+html.app-dark-theme .user-profile-header {
+  background-color: #1f2937 !important;
+  background-image: none !important;
+  color: #f9fafb !important;
+}
+
+html.app-dark-theme .user-profile-promo {
+  background-color: #1f2937 !important;
+  background-image: none !important;
+}
+
+html.app-dark-theme .user-profile-promo-title {
+  color: #f9fafb !important;
+}
+
+html.app-dark-theme .user-profile-promo-copy {
+  color: #cbd5e1 !important;
+}
+
+html.app-dark-theme .user-profile-page [class~="text-[#172033]"],
+html.app-dark-theme .user-profile-page [class~="text-[#202638]"] {
+  color: #f3f4f6 !important;
+}
+
+html.app-dark-theme .user-profile-page [class~="text-[#273449]"],
+html.app-dark-theme .user-profile-page [class~="text-[#687184]"] {
+  color: #cbd5e1 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="text-[#101b31]"],
+html.app-dark-theme .my-orders-page [class~="text-[#121c2a]"] {
+  color: #f3f4f6 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="text-[#5f6680]"],
+html.app-dark-theme .my-orders-page [class~="text-[#515c73]"],
+html.app-dark-theme .my-orders-page [class~="text-[#4c5a68]"] {
+  color: #cbd5e1 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="text-[#a2a8b5]"],
+html.app-dark-theme .my-orders-page [class~="text-[#81899a]"] {
+  color: #9ca3af !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="text-[#087c27]"],
+html.app-dark-theme .my-orders-page [class~="text-[#078b32]"] {
+  color: #86efac !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="text-[#c62828]"],
+html.app-dark-theme .my-orders-page [class~="text-[#e21d1d]"] {
+  color: #fca5a5 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="text-[#f4b400]"] {
+  color: #fcd34d !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="bg-[#f3f5f9]"],
+html.app-dark-theme .my-orders-page [class~="bg-[#f8fafb]"],
+html.app-dark-theme .my-orders-page [class~="bg-[#f8f8fb]"],
+html.app-dark-theme .my-orders-page [class~="bg-[#edf8ed]"] {
+  background-color: #374151 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="bg-[#e6f8df]"],
+html.app-dark-theme .my-orders-page [class~="bg-[#e6f8ea]"] {
+  background-color: #123a24 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="bg-[#ffebeb]"] {
+  background-color: #450a0a !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="bg-[#e6e8ed]"],
+html.app-dark-theme .my-orders-page [class~="bg-[#e1e4eb]"] {
+  background-color: #4b5563 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="border-[#e9edf4]"],
+html.app-dark-theme .my-orders-page [class~="border-[#edf0f5]"],
+html.app-dark-theme .my-orders-page [class~="border-[#d9dce6]"],
+html.app-dark-theme .my-orders-page [class~="divide-[#edf0f5]"] {
+  border-color: #374151 !important;
+}
+
+html.app-dark-theme .my-orders-page .order-arrival-panel {
+  background: #1f2937 !important;
+}
+
+html.app-dark-theme .my-orders-page [class~="bg-[#ffd51e]"] {
+  background-color: #ffd51e !important;
+  color: #1a1c1b !important;
+}
+
 html.app-dark-theme .bg-white,
 html.app-dark-theme [class*="bg-white/"] {
   background-color: #1f2937 !important;

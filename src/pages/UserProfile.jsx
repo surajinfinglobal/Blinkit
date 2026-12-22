@@ -31,7 +31,7 @@ const FAQS = [
   { q: 'How do I change my delivery address?', a: 'Tap the location at the top of the home screen to add or select an address.' },
 ];
 
-const DEFAULT_SETTINGS = { push: true, orderUpdates: true, offers: false, darkMode: false, language: 'English' };
+const DEFAULT_SETTINGS = { glassNav: true, orderUpdates: true, offers: false, darkMode: false, language: 'English' };
 const LANGUAGES = [
   { value: 'English', label: 'English' },
   { value: 'हिन्दी', label: 'Hindi' },
@@ -197,7 +197,7 @@ function ProfileAvatar() {
 }
 
 /* Bottom sheet – rendered in a portal above the page */
-function Sheet({ title, onClose, children }) {
+function Sheet({ title, onClose, children, darkMode = false }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -218,18 +218,24 @@ function Sheet({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="sheet-up w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl bg-white p-5"
+        className={`sheet-up w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl p-5 ${
+          darkMode ? 'bg-gray-900 text-white' : 'bg-white'
+        }`}
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-gray-200" />
+        <div className={`mx-auto mb-3 h-1 w-10 rounded-full ${darkMode ? 'bg-gray-600' : 'bg-gray-200'}`} />
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-[16px] font-bold text-gray-900">{title}</h3>
+          <h3 className={`text-[16px] font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+            className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+              darkMode
+                ? 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
+            }`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -387,18 +393,18 @@ function SavedAddressesSheet({ addresses, onClose }) {
 function SettingsSheet({ settings, onChange, onClose }) {
   const rows = [
     { key: 'darkMode', title: 'Dark theme', sub: 'Use a dark, comfortable appearance', checkedClass: 'bg-[#0C831F]' },
-    { key: 'push', title: 'Push notifications', sub: 'App alerts on your phone' },
+    { key: 'glassNav', title: 'Glass bottom navigation', sub: 'Use a glass effect for bottom navigation' },
     { key: 'orderUpdates', title: 'Order updates', sub: 'Status, delivery & payment alerts' },
     { key: 'offers', title: 'Offers & promotions', sub: 'Deals, coupons and new arrivals' },
   ];
   return (
-    <Sheet title="Settings" onClose={onClose}>
-      <div className="divide-y divide-gray-100">
+    <Sheet title="Settings" onClose={onClose} darkMode={settings.darkMode}>
+      <div className={`divide-y ${settings.darkMode ? 'divide-gray-700' : 'divide-gray-100'}`}>
         {rows.map((r) => (
           <div key={r.key} className="flex items-center justify-between py-3.5">
             <div className="pr-4">
-              <p className="text-[13px] font-semibold text-gray-900">{r.title}</p>
-              <p className="mt-0.5 text-[11px] text-gray-400">{r.sub}</p>
+              <p className={`text-[13px] font-semibold ${settings.darkMode ? 'text-white' : 'text-gray-900'}`}>{r.title}</p>
+              <p className={`mt-0.5 text-[11px] ${settings.darkMode ? 'text-gray-300' : 'text-gray-400'}`}>{r.sub}</p>
             </div>
             <Toggle
               checked={settings[r.key]}
@@ -410,23 +416,32 @@ function SettingsSheet({ settings, onChange, onClose }) {
         ))}
       </div>
 
-      <p className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Language</p>
+      <p className={`mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wider ${settings.darkMode ? 'text-gray-300' : 'text-gray-400'}`}>
+        Language
+      </p>
       <div className="flex gap-2">
         {LANGUAGES.map(({ value, label }) => (
           <button
             key={value}
             type="button"
             onClick={() => onChange({ ...settings, language: value })}
-            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${settings.language === value
-                ? 'border-[#F7D61D] bg-[#F7D61D] text-black'
-                : 'border-gray-200 bg-white text-gray-500'
-              }`}
+            className={`rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${
+              settings.language === value
+                ? settings.darkMode
+                  ? 'border-[#a68a21] bg-[#665200] text-white'
+                  : 'border-[#F7D61D] bg-[#F7D61D] text-black'
+                : settings.darkMode
+                  ? 'border-gray-700 bg-gray-800 text-gray-200'
+                  : 'border-gray-200 bg-white text-gray-500'
+            }`}
           >
             {label}
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[11px] text-gray-400">Your settings are saved automatically.</p>
+      <p className={`mt-4 text-[11px] ${settings.darkMode ? 'text-gray-300' : 'text-gray-400'}`}>
+        Your settings are saved automatically.
+      </p>
     </Sheet>
   );
 }
@@ -793,8 +808,8 @@ export default function UserProfile() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#f7f8fa] pb-8">
-      <header className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-[#dff58e] via-[#fff9a8] to-[#f6e477] text-[#172033] header-in">
+    <div className="user-profile-page relative min-h-screen bg-[#f7f8fa] pb-8">
+      <header className="user-profile-header relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-[#dff58e] via-[#fff9a8] to-[#f6e477] text-[#172033] header-in">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[#b9e35f]/50 blur-2xl" />
           <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#fff07a]/60 blur-2xl" />
@@ -913,7 +928,7 @@ export default function UserProfile() {
         </div>
       ) : (
         <main className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-24 pt-4 sm:space-y-5 sm:px-6 sm:pt-5">
-          <section className="relative flex min-h-[112px] items-center overflow-hidden rounded-[26px] bg-gradient-to-r from-[#d7ed61] via-[#d4eb4b] to-[#b9df3e] px-4 py-3 shadow-sm sm:min-h-[128px] sm:px-6">
+          <section className="user-profile-promo relative flex min-h-[112px] items-center overflow-hidden rounded-[26px] bg-gradient-to-r from-[#d7ed61] via-[#d4eb4b] to-[#b9df3e] px-4 py-3 shadow-sm sm:min-h-[128px] sm:px-6">
             <div className="pointer-events-none absolute -right-6 -top-10 h-40 w-40 rounded-full bg-white/20 blur-2xl" />
             <img
               src={Basket}
@@ -922,10 +937,10 @@ export default function UserProfile() {
               className="relative z-10 h-[92px] w-[96px] shrink-0 object-contain sm:h-[112px] sm:w-[120px]"
             />
             <div className="relative z-10 min-w-0 flex-1 pl-2 sm:pl-4">
-              <p className="text-[17px] font-extrabold leading-tight text-[#155e2e] sm:text-[23px]">
+              <p className="user-profile-promo-title text-[17px] font-extrabold leading-tight text-[#155e2e] sm:text-[23px]">
                 Fresh picks, delivered fast
               </p>
-              <p className="mt-1 text-[10px] font-medium text-[#245b2d] sm:text-[14px]">
+              <p className="user-profile-promo-copy mt-1 text-[10px] font-medium text-[#245b2d] sm:text-[14px]">
                 Everyday groceries, just a tap away
               </p>
             </div>

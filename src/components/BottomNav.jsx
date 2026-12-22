@@ -1,5 +1,16 @@
-import { memo, useId } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import GlassSurface from './GlassSurface'
+
+const readGlassNavSetting = () => {
+  try {
+    const settings = JSON.parse(localStorage.getItem('app_settings') || '{}')
+    return settings?.glassNav !== false
+  } catch (error) {
+    console.error('Failed to read bottom navigation settings:', error)
+    return true
+  }
+}
 
 /* Inline SVG icons – Font Awesome / Material fonts load hone par depend nahi karte */
 const ICONS = {
@@ -42,9 +53,15 @@ const matches = (item, pathname) => {
 function BottomNav({ cartCount = 0 }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const glassFilterId = `nav-glass-distortion-${useId().replace(/:/g, '')}`
+  const [glassEnabled, setGlassEnabled] = useState(readGlassNavSetting)
 
   const activeIndex = NAV_ITEMS.findIndex((item) => matches(item, location.pathname))
+
+  useEffect(() => {
+    const handleSettingsChange = () => setGlassEnabled(readGlassNavSetting())
+    window.addEventListener('app-settings-change', handleSettingsChange)
+    return () => window.removeEventListener('app-settings-change', handleSettingsChange)
+  }, [])
 
   const handleClick = (item, isActive) => {
     if (isActive) {
@@ -55,6 +72,22 @@ function BottomNav({ cartCount = 0 }) {
     navigate(item.path)
   }
 
+  const NavSurface = glassEnabled ? GlassSurface : 'div'
+  const surfaceProps = glassEnabled
+    ? {
+        width: '100%',
+        height: 62,
+        borderRadius: 38,
+        distortionScale: -180,
+        displace: 0.5,
+        backgroundOpacity: 0.1,
+        className: 'mx-auto',
+      }
+    : {
+        className:
+          'flex h-[62px] w-full items-center overflow-hidden rounded-[38px] border border-gray-200 bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.12)]',
+      }
+
   return (
     <>
       <style>{`
@@ -63,33 +96,6 @@ function BottomNav({ cartCount = 0 }) {
           to   { transform: translateY(0); opacity: 1; }
         }
         .nav-in { animation: navSlideUp 0.4s cubic-bezier(.2,.8,.2,1) backwards; }
-
-        .nav-glass-filter {
-          position: absolute;
-          inset: 0;
-          z-index: 0;
-          backdrop-filter: blur(0px);
-          -webkit-backdrop-filter: blur(0px);
-          filter: url(#${glassFilterId});
-          isolation: isolate;
-          pointer-events: none;
-        }
-        .nav-glass-overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: rgba(255, 255, 255, 0.25);
-          pointer-events: none;
-        }
-        .nav-glass-specular {
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          overflow: hidden;
-          box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.75),
-            inset 0 0 5px rgba(255, 255, 255, 0.75);
-          pointer-events: none;
-        }
 
         @keyframes navIconBounce {
           0%   { transform: translateY(0) scale(1); }
@@ -114,20 +120,11 @@ function BottomNav({ cartCount = 0 }) {
 
       <nav
         aria-label="Primary"
-        className="nav-in fixed bottom-6 left-1/2 z-[100] w-[calc(100%-3rem)] max-w-90 -translate-x-1/2 isolate overflow-hidden rounded-xl border-t border-white/50 bg-transparent shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
+        className="nav-in fixed bottom-6 left-1/2 z-[100] w-[calc(100%-3rem)] max-w-90 -translate-x-1/2 isolate"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="nav-glass-filter" aria-hidden="true" />
-        <div className="nav-glass-overlay" aria-hidden="true" />
-        <div className="nav-glass-specular" aria-hidden="true" />
-        <svg aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }}>
-          <filter id={glassFilterId} x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008" numOctaves="2" seed="92" result="noise" />
-            <feGaussianBlur in="noise" stdDeviation="2" result="blurred" />
-            <feDisplacementMap in="SourceGraphic" in2="blurred" scale="70" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </svg>
-        <div className="relative z-10 mx-auto grid max-w-lg grid-cols-4">
+        <NavSurface {...surfaceProps}>
+        <div className="relative z-10 mx-auto grid w-full max-w-lg grid-cols-4">
           {/* Sliding active indicator */}
           <span
             aria-hidden="true"
@@ -197,6 +194,7 @@ function BottomNav({ cartCount = 0 }) {
             )
           })}
         </div>
+        </NavSurface>
       </nav>
     </>
   )

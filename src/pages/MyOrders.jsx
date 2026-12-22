@@ -12,6 +12,8 @@ import headerbg from '../assets/headerbg.webp';
 import { addToCart, updateCartQuantity } from '../services/cartService';
 import socket, { connectSocket } from '../socket.js';
 import {SendRaisehelp} from '../services/helpService.js'
+import GooeyNav from '../components/GooeyNav';
+
 
 /* ================= CONFIG ================= */
 
@@ -287,7 +289,7 @@ const OngoingCard = ({ order, now, index, onTrack, onRider, onCancel }) => {
         </div>
       </header>
 
-      <section className="relative flex min-h-[112px] items-center overflow-hidden rounded-[22px] bg-gradient-to-r from-[#e7f7e5] to-[#f2fae9] px-3  sm:min-h-[132px] sm:px-5">
+      <section className="order-arrival-panel relative flex min-h-[112px] items-center overflow-hidden rounded-[22px] bg-gradient-to-r from-[#e7f7e5] to-[#f2fae9] px-3  sm:min-h-[132px] sm:px-5">
         <div className="pointer-events-none absolute -right-2 bottom-0 h-20 w-20 rounded-full bg-[#d7efca]/60 blur-xl" />
         <img
           src={Basket}
@@ -1398,7 +1400,7 @@ export default function MyOrders() {
       `}</style>
 
      
-      <div className="flex min-h-screen items-start justify-center bg-gray-100 text-[#1a1c1b] antialiased">
+      <div className="my-orders-page flex min-h-screen items-start justify-center bg-gray-100 text-[#1a1c1b] antialiased">
         <div className="relative flex h-[100dvh] max-h-screen w-full max-w-[auto] flex-col overflow-hidden bg-[#F5F7FA] shadow-2xl sm:h-[932px]">
 
           {/* ================= HEADER ================= */}
@@ -1459,22 +1461,22 @@ export default function MyOrders() {
                   )}
                 </div>
 
-                <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
-                  {FILTERS.map((f) => {
-                    const isActive = activeFilter === f.id;
-                    return (
-                      <button
-                        key={f.id}
-                        onClick={() => setActiveFilter(f.id)}
-                        onClickCapture={(e) => e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })}
-                        className={`flex h-9 items-center justify-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold leading-[18px] tracking-[0.01em] shadow-sm transition-all duration-200 active:scale-95 ${
-                          isActive ? 'scale-105 bg-[#F7D61D] text-[#1a1c1b]' : 'bg-white text-[#5f5e61]'
-                        }`}
-                      >
-                        {f.label} ({counts[f.id]})
-                      </button>
-                    );
-                  })}
+                <div className="-mx-4 flex justify-center px-4 py-1">
+                  <div className="no-scrollbar min-w-0 max-w-full overflow-x-auto">
+                    <GooeyNav
+                      items={FILTERS.map((filter) => ({
+                        label: `${filter.label} (${counts[filter.id]})`,
+                        href: '#',
+                      }))}
+                      activeIndex={FILTERS.findIndex((filter) => filter.id === activeFilter)}
+                      onChange={(index) => setActiveFilter(FILTERS[index].id)}
+                      theme="light"
+                      color="#F7D61D"
+                      activeTextColor="#1a1c1b"
+                      size="sm"
+                      className="gooey-nav--nowrap gooey-nav--compact w-max max-w-none shrink-0"
+                    />
+                  </div>
                 </div>
               </section>
 
